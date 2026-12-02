@@ -126,7 +126,7 @@
   <aside class="draw-sidebar" id="ticketPanel" aria-label="抽卡面板">
     <button id="closeTicketPanel" class="close-ticket-panel" aria-label="收起抽卡面板">×</button>
     <div class="ticket-label">YOUR BOARDING PASS</div><h2>准备好，登月了吗？</h2>
-    <div class="mode-tag" id="modeTag">体验预览 · 无真实资产</div>
+    <div class="developer-tools" id="developerTools" hidden><label><input id="unlimitedToggle" type="checkbox"> 开发者无限抽卡</label><small>本地模拟测试 · 测试资金自动补充</small></div><div class="mode-tag" id="modeTag">体验预览 · 无真实资产</div>
     <div class="balance-row"><span>可用抽卡券</span><strong id="creditBalance">20 <small>券</small></strong></div>
     <p class="holding-label" id="holdingLabel">体验账户 · 10,000 枚持仓</p>
     <div class="draw-choice" role="group" aria-label="抽卡数量"><button id="singleBtn" aria-pressed="false">单次相遇<span>1 张 / 1 券</span></button><button id="fiveBtn" class="selected" aria-pressed="true">五次惊喜<span>5 张 / 5 券</span></button></div>
@@ -175,7 +175,7 @@
       <i class="console-sep" aria-hidden="true"></i>
 
       <div class="console-actions" id="actionDock">
-        <button class="dock-btn secondary" id="shakeBtn" type="button">摇包验包</button>
+        <button class="dock-btn secondary" id="shakeBtn" type="button"><svg class="shake-symbol" viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 4 9 3-4 14-9-3zM10 8l4 1M9 12l4 1M3 5 1 8M21 16l2-3"/></svg><span>摇包验包</span></button>
         <button class="dock-btn primary" id="flipAllBtn" type="button" hidden>一键翻开</button>
         <button class="dock-btn primary" id="againBtn" type="button" hidden>再来一包</button>
       </div>

@@ -40,3 +40,26 @@
 @keyframes legend-breathe{0%,100%{box-shadow:inset 0 0 0 2px #bd863d,0 0 17px #fff0a9bb,0 0 40px 6px #ffc43277,0 0 75px 10px #ff9a2844,0 18px 35px #03142399}50%{box-shadow:inset 0 0 0 2px #ffe39d,0 0 23px #fff5c5ee,0 0 55px 10px #ffc432aa,0 0 95px 15px #ff9a2866,0 18px 35px #03142399}}
 @keyframes stardust-breathe{0%,100%{opacity:.45;translate:0 2px}50%{opacity:1;translate:0 -3px}}
 @media(prefers-reduced-motion:reduce){.card .card-face,.card .card-back,.grade-sparkles{animation:none!important}.grade-sparkles{opacity:.7}.stage.impact-secret:after,.stage.impact-ultra:after{animation:none!important}}
+
+/* Exact viewport-center positioning for the idle pack action. */
+#controlConsole{position:relative}
+.developer-tools{padding:11px 12px;margin:0 0 14px;border:1px solid #a68a54;border-radius:5px;background:#e8dec7;color:#294b59}.developer-tools label{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700;cursor:pointer}.developer-tools input{accent-color:#3a706f;width:16px;height:16px}.developer-tools small{display:block;font-size:10px;line-height:1.5;margin-top:6px;color:#6f776c}
+#actionDock:has(#shakeBtn:not([hidden])){position:absolute;left:50%;top:50%;translate:-50% -50%;flex:none}
+#shakeBtn{--shake-color:#dfc28e;--shake-rgb:223,194,142;position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-width:180px;height:49px;padding:0 24px;border:1px solid #e7cf9b99;border-radius:7px;background:linear-gradient(125deg,#203f55,#2c4b5a 45%,#21394d);color:#fff0ce;font-size:15px;font-weight:700;letter-spacing:1px;box-shadow:inset 0 1px 0 #fff4ce33,0 0 18px #d6b76c24;overflow:visible;transition:border-color .2s,background .2s,box-shadow .2s;animation:shake-invite 3.4s ease-in-out infinite}
+#shakeBtn:before{content:'';position:absolute;inset:-5px;border:1px solid rgba(var(--shake-rgb),.25);border-radius:11px;pointer-events:none;animation:shake-outline 3.4s ease-in-out infinite}
+#shakeBtn:after{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(110deg,transparent 25%,#fff8d322 45%,#fff8d34d 50%,transparent 68%);background-size:300% 100%;background-position:100% 0;pointer-events:none;animation:shake-sheen 5s ease-in-out infinite}
+.shake-symbol{width:21px;height:21px;flex:none;stroke:var(--shake-color);filter:drop-shadow(0 0 5px rgba(var(--shake-rgb),.5));transition:stroke .2s}
+#shakeBtn:hover{background:linear-gradient(125deg,#2b5265,#3d5d65,#2b4558);border-color:#ffe2a5;box-shadow:0 0 24px #d6b76c55,inset 0 1px 0 #fff4ce55}
+#shakeBtn:active{scale:.97}#shakeBtn:focus-visible{outline:2px solid #ffe2a5;outline-offset:8px}
+#shakeBtn.is-peeking{border-color:var(--shake-color);animation:shake-response 650ms ease-out;box-shadow:0 0 15px rgba(var(--shake-rgb),.7),0 0 35px rgba(var(--shake-rgb),.35),inset 0 0 18px rgba(var(--shake-rgb),.12)}
+#shakeBtn.is-peeking .shake-symbol{animation:shake-icon 500ms ease-in-out}
+#shakeBtn.is-peeking:before{animation:shake-ripple 850ms ease-out}
+body[data-view]:not([data-view="draw"]) #shakeBtn,body:has(#stage .card) #shakeBtn{visibility:hidden;pointer-events:none}
+@keyframes shake-invite{0%,100%{box-shadow:inset 0 1px 0 #fff4ce33,0 0 14px #d6b76c1c}50%{box-shadow:inset 0 1px 0 #fff4ce44,0 0 23px #d6b76c3d}}
+@keyframes shake-outline{0%,100%{opacity:.3}50%{opacity:.75}}
+@keyframes shake-sheen{0%,55%{background-position:100% 0}85%,100%{background-position:-100% 0}}
+@keyframes shake-response{0%,100%{translate:0 0}18%{translate:-4px 0}38%{translate:4px 0}58%{translate:-2px 0}78%{translate:2px 0}}
+@keyframes shake-icon{0%,100%{rotate:0deg}20%,60%{rotate:-15deg}40%,80%{rotate:15deg}}
+@keyframes shake-ripple{0%{scale:1;opacity:.9;border-color:var(--shake-color)}100%{scale:1.22 1.6;opacity:0;border-color:var(--shake-color)}}
+@media(max-width:600px){#shakeBtn{min-width:156px;height:43px;padding:0 16px;font-size:14px;gap:7px}.shake-symbol{width:19px;height:19px}}
+@media(prefers-reduced-motion:reduce){#shakeBtn,#shakeBtn:before,#shakeBtn:after,#shakeBtn.is-peeking,.shake-symbol{animation:none!important}#shakeBtn.is-peeking{border-color:var(--shake-color)}}

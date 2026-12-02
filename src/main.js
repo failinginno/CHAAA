@@ -120,6 +120,7 @@ let luckArmed = false;
 let currentPackRoll = null; // { entries: [{ def, foilVariant }], isGodPack, maxRank, topRarity }
 let bannerHideTimer = null;
 let peekAuraTimer = null;
+let shakeButtonTimer = null;
 
 function saveBinderState() {
   try {
@@ -974,6 +975,12 @@ function shakePackPeek() {
   }, 1350);
 
   const sparkColor = isGodPack ? '#ffd454' : RARITY_META[topRarity].shockColor;
+  const buttonColor = currentPackRoll.authorized ? sparkColor : '#dfc28e';
+  const rgb = buttonColor.replace('#','').match(/.{2}/g).map(v=>parseInt(v,16)).join(',');
+  shakeBtn.style.setProperty('--shake-color',buttonColor);
+  shakeBtn.style.setProperty('--shake-rgb',rgb);
+  shakeBtn.classList.remove('is-peeking');void shakeBtn.offsetWidth;shakeBtn.classList.add('is-peeking');
+  clearTimeout(shakeButtonTimer);shakeButtonTimer=setTimeout(()=>shakeBtn.classList.remove('is-peeking'),1100);
   for (let i = 0; i < 4; i++) {
     const [wx, wy, wz] = packLocalToStage(rand(18, 82), 8, 8);
     const [sx, sy] = stageToScreen(wx, wy, wz);
