@@ -1,0 +1,52 @@
+{
+  "repository": "https://github.com/Lone3m-tech/prism-holo-pack",
+  "retrieved": "2026-12-02",
+  "tree": "5a94862acf3c9dda65fcb928b57d31867312484f",
+  "files": [
+    {
+      "path": ".gitignore",
+      "sha": "09ceae206ad8e8a715b5f91ca9fbebe5ded975f0"
+    },
+    {
+      "path": "LICENSE",
+      "sha": "5dacc28e1e84cb4a11ea58bff82ab19c9adab220"
+    },
+    {
+      "path": "README.md",
+      "sha": "9552516e16a58cb7892c7bb12a0bc277f8d13705"
+    },
+    {
+      "path": "index.html",
+      "sha": "60bad9b2b4ddf7a47b99a4c88af0ffea750c342d"
+    },
+    {
+      "path": "package.json",
+      "sha": "ceeb25f45089fbd2c594f161884bcdb75b40a688"
+    },
+    {
+      "path": "scripts/generate-assets.mjs",
+      "sha": "b9456c3a0265fee7797bec5e2939b504589505ad"
+    },
+    {
+      "path": "server.mjs",
+      "sha": "e450004372e1e4e682d32be44502445414c48d17"
+    },
+    {
+      "path": "src/cards-config.js",
+      "sha": "71369e7007451387f68c3af5be59fbde1f4ff172"
+    },
+    {
+      "path": "src/main.js",
+      "sha": "885b9ef496c7894c9bfb66ccf914953fa5dd2850"
+    },
+    {
+      "path": "src/sound.js",
+      "sha": "8d7d1bb48bf72d5aae35fa16b40d02fc2e7b0530"
+    },
+    {
+      "path": "src/styles.css",
+      "sha": "b0b4f5f589a651d3af02c9b3377f6746f58dc067"
+    }
+  ],
+  "notes": "All upstream source retrieved via GitHub connector; unchanged copies under upstream. Proprietary assets/brand replaced per license. Production main/styles/config/index are customized. sound.js and scripts/generate-assets.mjs retained."
+}

@@ -1,0 +1,39 @@
+{
+  "name": "moonbop",
+  "version": "1.0.0",
+  "description": "MOONBOP original cartoon collection, built on the complete prism-holo-pack engine",
+  "type": "module",
+  "scripts": {
+    "start": "node scripts/build.mjs && node server.mjs",
+    "generate-assets": "node scripts/generate-assets.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "start:live": "node --env-file-if-exists=backend/.env backend/start.cjs",
+    "build": "node scripts/build.mjs",
+    "test:backend": "node --test --test-concurrency=1 tests/backend.test.cjs"
+  },
+  "keywords": [
+    "interactive-design",
+    "css-3d",
+    "holographic-card",
+    "web-audio-api",
+    "tactile-ui",
+    "zero-dependency",
+    "sdf-raymarching"
+  ],
+  "author": "SimpleMkt",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Lone3m-tech/prism-holo-pack.git"
+  },
+  "homepage": "https://simplemkt.cn/zh/lab/prism-holo-pack/",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "ethers": "6.15.0"
+  },
+  "devDependencies": {
+    "ganache": "7.9.2"
+  }
+}
