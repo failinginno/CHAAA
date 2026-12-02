@@ -879,27 +879,27 @@ function spawnFlipBurst(cardObj) {
   const baseRadius = packWidth * 0.34 * persp;
 
   if (rarity === 'secret') {
-    ['#ff5cd6', '#ffd454', '#5ce6ff'].forEach((col, i) => {
-      shockRings.push({ x: sx, y: sy, r0: baseRadius * 0.35, r1: baseRadius * (2.5 + i * 0.45), age: -i * 0.055, life: 0.58, color: col, width: 4.5 - i * 0.8 });
+    ['#fff4ba', '#ffd15a', '#ffb83e'].forEach((col, i) => {
+      shockRings.push({ x: sx, y: sy, r0: baseRadius * 0.35, r1: baseRadius * (2.8 + i * 0.55), age: -i * 0.055, life: 0.85, color: col, width: 4.5 - i * 0.8 });
     });
     emitScreenSparks(sx, sy, {
-      count: isCoarsePointer ? 34 : 58,
-      colors: ['#ffd454', '#ff66dc', '#5ce6ff', '#ffffff', '#a98cff'],
+      count: isCoarsePointer ? 42 : 72,
+      colors: ['#ffd15a', '#fff5c5', '#ffb83e', '#ffffff', '#ffe197'],
       speedMin: 180,
       speedMax: 660,
       gravity: 520,
       lifeMin: 0.42,
-      lifeMax: 0.88,
+      lifeMax: 1.15,
       scaleMin: 0.8,
       scaleMax: 1.65,
     });
   } else if (rarity === 'ultra') {
-    ['#ffd454', '#ffffff'].forEach((col, i) => {
+    ['#bd78ff', '#f2d5ff'].forEach((col, i) => {
       shockRings.push({ x: sx, y: sy, r0: baseRadius * 0.35, r1: baseRadius * (2.15 + i * 0.35), age: -i * 0.05, life: 0.5, color: col, width: 4 - i });
     });
     emitScreenSparks(sx, sy, {
       count: isCoarsePointer ? 24 : 40,
-      colors: ['#ffd454', '#fff3b0', '#ff9e44', '#ffffff'],
+      colors: ['#bd78ff', '#eac5ff', '#8f4de0', '#ffffff'],
       speedMin: 160,
       speedMax: 540,
       gravity: 560,
@@ -936,11 +936,11 @@ function triggerStageImpact(rarity) {
 
 /* ---------- 摇一摇验包（拆封前透视最高稀有度气息） ---------- */
 const PEEK_RARITY_NAMES = {
-  common: '常规卡包',
-  rare: '稀有微光',
-  holo: '全息虹彩',
-  ultra: '超稀有金光',
-  secret: '秘藏幻彩神迹',
+  common: '普通 · 素银',
+  rare: '优良 · 翠绿微光',
+  holo: '稀有 · 冰蓝流光',
+  ultra: '史诗 · 紫曜星环',
+  secret: '传说 · 鎏金星冕',
 };
 
 function shakePackPeek() {
@@ -1025,13 +1025,14 @@ function buildCardMarkup(cardDef, { foilVariant = null, showNew = false } = {}) 
   const edges = '<i class="card-edge"></i><i class="card-edge"></i><i class="card-edge"></i>';
   const back = buildCardBackMarkup();
   const stampHtml = foilVariant ? `<span class="foil-stamp">${foilVariant.label}</span>` : '';
+  const gradeHtml = `<span class="grade-emblem">${cardDef.rarityMark} ${cardDef.rarityLabel}</span><i class="grade-sparkles" aria-hidden="true"></i>`;
   const newHtml = showNew ? `<span class="new-badge">NEW</span>` : `<span class="new-badge" hidden>NEW</span>`;
 
   if (cardDef.fullArtImage) {
     return (
       edges +
       back +
-      `<div class="card-face">${newHtml}${stampHtml}<img class="card-full-art" src="${cardDef.fullArtImage}" alt="${cardDef.name}">` +
+      `<div class="card-face">${newHtml}${stampHtml}${gradeHtml}<img class="card-full-art" src="${cardDef.fullArtImage}" alt="${cardDef.name}">` +
       `<i class="foil-holo"></i><i class="foil-glare"></i><i class="foil-clearcoat"></i></div>`
     );
   }
@@ -1039,7 +1040,7 @@ function buildCardMarkup(cardDef, { foilVariant = null, showNew = false } = {}) 
     edges +
     back +
     `<div class="card-face">` +
-    `${newHtml}${stampHtml}` +
+    `${newHtml}${stampHtml}${gradeHtml}` +
     `<i class="card-inner-bevel"></i>` +
     `<div class="art-window"><img class="moon-art" src="${cardDef.character.image}" alt="${cardDef.name}"><i class="art-vignette"></i><i class="art-floor-shadow"></i></div>` +
     `<i class="foil-holo"></i>` +
@@ -1161,10 +1162,10 @@ function flipCard(cardObj, { silentBanner = false } = {}) {
   triggerStageImpact(def.rarity);
 
   if (!silentBanner && rank >= 4) {
-    showPullBanner(
-      def.rarity === 'secret' ? 'SECRET RARE DISCOVERED' : 'ULTRA RARE HIT',
-      `${def.rarity === 'secret' ? '秘藏幻彩出货' : '超稀有金卡'} · ${def.name}${foilVariant ? ' (' + foilVariant.label + ')' : ''}`
-    );
+    pullBanner.dataset.rarity = def.rarity;
+    showPullBanner(def.rarity === 'secret' ? 'LEGENDARY · GOLDEN CROWN' : 'EPIC · VIOLET ORBIT',
+      `${def.rarity === 'secret' ? '✦ 传说降临 · 鎏金星冕' : '✦ 史诗觉醒 · 紫曜星环'} · ${def.name}`,
+      def.rarity === 'secret' ? 4800 : 3600);
   }
 
   updateDockButtons();
@@ -1681,7 +1682,7 @@ function triggerPackBurst() {
       scaleMin: 0.75,
       scaleMax: 1.5,
     });
-    triggerStageImpact(currentPackRoll.isGodPack ? 'secret' : 'ultra');
+    triggerStageImpact(currentPackRoll.topRarity);
   }
 
   spawnPackCards();
@@ -2382,7 +2383,12 @@ window.addEventListener('moonbop:pack', (event) => {
   const top=entries.reduce((a,b)=>RARITY_META[a.def.rarity].rank>RARITY_META[b.def.rarity].rank?a:b);
   enterFreshPack({entries,isGodPack:false,authorized:true,orderId:data.id,maxRank:RARITY_META[top.def.rarity].rank,topRarity:top.def.rarity});
 });
-window.addEventListener('moonbop:inspect', event=>{const def=CARD_POOL[event.detail];if(def)spawnShowcaseCard(def);});
+window.addEventListener('moonbop:inspect', event=>{
+ const def=CARD_POOL[event.detail];if(!def)return;
+ pullBanner.hidden=true;spawnShowcaseCard(def);sound.call('cardFlip',def.rarity,0);
+ spawnFlipBurst(showcaseCard);triggerStageImpact(def.rarity);
+ if(RARITY_META[def.rarity].rank>=4){pullBanner.dataset.rarity=def.rarity;showPullBanner('CARD EFFECT PREVIEW · 图鉴预览',`${def.rarityLabel} · ${def.name} · ${def.rarity==='secret'?'鎏金星冕':'紫曜星环'}`,3500);}
+});
 measureStage();
 enterFreshPack();
 requestAnimationFrame(tick);
