@@ -1,7 +1,7 @@
 {
-  "name": "moonbop",
+  "name": "astrava",
   "version": "1.0.0",
-  "description": "MOONBOP original cartoon collection, built on the complete prism-holo-pack engine",
+  "description": "ASTRAVA · 星序典藏 — original stellar character collectibles, powered by prism-holo-pack",
   "type": "module",
   "scripts": {
     "start": "node scripts/build.mjs && node server.mjs",

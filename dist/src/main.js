@@ -1014,9 +1014,9 @@ function buildCardBackMarkup() {
     `<path d="M100 62 L110 122 L170 132 L110 142 L100 202 L90 142 L30 132 L90 122 Z" fill="currentColor" fill-opacity="0.07" stroke="currentColor" stroke-opacity="0.36" stroke-width="0.85"/>` +
     `<path d="M100 84 L106 126 L148 132 L106 138 L100 180 L94 138 L52 132 L94 126 Z" fill="none" stroke="currentColor" stroke-opacity="0.28" stroke-width="0.7"/>` +
     `</svg>` +
-    `<div class="card-back-crest"><span class="card-back-gem">◆</span></div>` +
-    `<span class="card-back-top">MOON TOWN · VOL.01</span>` +
-    `<span class="card-back-sub">MOONBOP · MOON TOWN</span>` +
+    `<div class="card-back-crest"><img class="card-back-logo" src="assets/brand/logo-mark.svg" alt=""></div>` +
+    `<span class="card-back-top">STELLAR ARCHIVE · S01</span>` +
+    `<span class="card-back-sub">ASTRAVA · OFFICIAL COLLECTION</span>` +
     `</div>`
   );
 }
@@ -1525,6 +1525,7 @@ function enterFreshPack(suppliedRoll = null) {
 
   const candidates = PACK_THEMES.filter((t) => t !== currentTheme);
   currentTheme = candidates[Math.floor(rand(0, candidates.length))];
+  mascotSlot.querySelectorAll('img').forEach(img => img.src = currentTheme.coverImage || MASCOT_CONFIG.image);
 
   currentPackRoll = suppliedRoll || generatePackRoll();
 

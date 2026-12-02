@@ -38,7 +38,7 @@ class DrawService {
  serial(fn){const p=this.queue.then(fn);this.queue=p.catch(()=>{});return p;}
  challenge(address){address=ethers.getAddress(address);const nonce=secret(),expires=Date.now()+300000;
   this.db.prepare('DELETE FROM auth WHERE expires < ?').run(Date.now());this.db.prepare('DELETE FROM sessions WHERE expires < ?').run(Date.now());
-  const message=`MOONBOP wallet sign-in\nOrigin: ${this.c.origin}\nChain: ${this.c.chainId}\nAddress: ${address}\nNonce: ${nonce}\nExpires: ${new Date(expires).toISOString()}\nThis signs in only. No token approval or transfer.`;
+  const message=`ASTRAVA wallet sign-in\nOrigin: ${this.c.origin}\nChain: ${this.c.chainId}\nAddress: ${address}\nNonce: ${nonce}\nExpires: ${new Date(expires).toISOString()}\nThis signs in only. No token approval or transfer.`;
   this.db.prepare('INSERT INTO auth(nonce,address,message,expires) VALUES(?,?,?,?)').run(nonce,address,message,expires);return{nonce,message};}
  login(nonce,signature){const a=this.db.prepare('SELECT * FROM auth WHERE nonce=?').get(nonce);if(!a||a.used||a.expires<Date.now())fail('Sign-in expired',401);
   let recovered;try{recovered=ethers.verifyMessage(a.message,signature);}catch{fail('Invalid signature',401);}if(recovered!==a.address)fail('Invalid signature',401);

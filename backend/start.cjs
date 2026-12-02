@@ -10,7 +10,7 @@ async function start(env=process.env){
  const present=required.every(k=>!!env[k]);let service=null,provider=null,reason=present?'initializing':'newProjectNotConfigured',running=false,stopping=false;
  const readiness={issuerMatches:false,vaultVerified:false,tokenDeployed:false};
  const settings={chainId:Number(env.DRAW_CHAIN_ID||56),token:env.DRAW_TOKEN_ADDRESS,vault:env.DRAW_VAULT_ADDRESS,recipient:env.DRAW_PAYMENT_RECIPIENT,origin,confirmations:Number(env.DRAW_CONFIRMATIONS||12),startBlock:Number(env.DRAW_START_BLOCK||0),maxTaxBps:0};
- const publicConfig=()=>({enabled:false,reason,brand:'MOONBOP',...settings,readiness:{...readiness},minimumHoldingTokens:10000,paymentMode:'coupon',weights:[740000,180000,60000,15000,5000],rates:require('./support/reward-policy.cjs').rates,creditsPerFunding:20,guaranteedTopHolders:10,randomness:'trusted-server'});
+ const publicConfig=()=>({enabled:false,reason,brand:'ASTRAVA',...settings,readiness:{...readiness},minimumHoldingTokens:10000,paymentMode:'coupon',weights:[740000,180000,60000,15000,5000],rates:require('./support/reward-policy.cjs').rates,creditsPerFunding:20,guaranteedTopHolders:10,randomness:'trusted-server'});
  const proxy=new Proxy({},{get(_,key){if(key==='config')return async()=>service?service.config():publicConfig();if(!service)return()=>{const e=Error('New project service is not configured');e.status=503;throw e;};return typeof service[key]==='function'?service[key].bind(service):service[key];}});
  const server=await apiServer(proxy,{origin,port,host:env.HOST||'127.0.0.1',allowedOrigins:(env.DRAW_ALLOWED_ORIGINS||'').split(',').filter(Boolean),staticRoot:path.join(__dirname,'../dist'),health:()=>({status:'ok',ready:!!service,settlement:!!service,paidLaunchRequested:env.DRAW_LIVE_ENABLED==='true',readiness:{...readiness},reason})});
  async function tick(){if(running||stopping)return;running=true;let candidate;try{if(!service&&present){
@@ -29,7 +29,7 @@ async function start(env=process.env){
  }if(service){await service.recover();await service.coupons.sync();}}
  catch{if(!service)candidate?.close();reason='initializationOrSyncPending';}finally{running=false;}}
  const timer=setInterval(()=>tick(),5000);timer.unref();tick();
- console.log(`MOONBOP website and API http://127.0.0.1:${server.address().port}`);
+ console.log(`ASTRAVA website and API http://127.0.0.1:${server.address().port}`);
  return{server,close:async()=>{stopping=true;clearInterval(timer);while(running)await new Promise(r=>setTimeout(r,20));await new Promise(r=>server.close(r));if(service){await service.queue;service.close();}provider?.destroy();}};
 }
 module.exports={start};if(require.main===module)start().catch(e=>{console.error(e.message);process.exitCode=1;});

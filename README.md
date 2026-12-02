@@ -1,6 +1,6 @@
-# MOONBOP · 月球放映社
+# ASTRAVA · 星序典藏
 
-全新品牌、月球小镇世界观、12 位原创卡通居民与漫画卡面。基于 [Lone3m-tech/prism-holo-pack](https://github.com/Lone3m-tech/prism-holo-pack) 的完整原生 Web 源码开发。
+全新品牌、月球小镇世界观、36 位原创卡通居民与漫画卡面。基于 [Lone3m-tech/prism-holo-pack](https://github.com/Lone3m-tech/prism-holo-pack) 的完整原生 Web 源码开发。
 
 ## 运行
 
@@ -34,7 +34,7 @@ MIT 许可在 `LICENSE`。限制使用的原品牌字标和建筑背景全部替
 6. 五张同级且低于传说的素材卡以 50% 概率升一阶，成败均消耗五张。抽卡来源素材先领奖；合成卡无 BNB 奖励，可继续收藏和合成。
 7. 正式抽卡为受信任服务端加密随机数，不声称链上可验证随机。
 
-旧版 69 张精灵属于旧内容。本次首发改为 12 位新月球居民，覆盖五级；扩展卡池需同步修改前端配置和 `backend/support/art-catalog.cjs`。
+旧版 69 张精灵属于旧内容。本次首发扩充为 36 位原创星域角色，覆盖五级；扩展卡池需同步修改前端配置和 `backend/support/art-catalog.cjs`。
 
 ## 体验与正式服务
 
@@ -51,6 +51,9 @@ npm run start:live
 
 ## 测试与插画
 
-`npm test`：10 项账本与规则测试。`npm run test:backend`：20 项本地链测试，需安装开发依赖。结果见 `QA.md`。
+`npm test`：13 项账本、规则与卡池完整性测试。`npm run test:backend`：20 项本地链测试，需安装开发依赖。结果见 `QA.md`。
 
-`assets/art/` 保存新角色原始图集与 12 张 WebP。通过内置 image_gen 生成，提示词在 `assets/art/PROMPT.txt`。
+`assets/art/` 保存新角色原始图集与 36 张 WebP。通过内置 image_gen 生成，提示词在 `assets/art/PROMPT.txt`。
+
+
+品牌与图片更新（2026-12-03）：见 `BRAND.zh-CN.md`。新增 24 位角色、星港全景、3 大图鉴篇章、3 款角色封面，以及完整 SVG 标志。旧收藏索引不变。

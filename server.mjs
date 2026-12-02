@@ -21,7 +21,7 @@ const MIME = {
 
 const server = http.createServer((req, res) => {
   let urlPath;try{urlPath = decodeURIComponent((req.url || '/').split('?')[0]);}catch{res.writeHead(400);res.end();return;}
-  if(urlPath==='/api/config'){res.writeHead(200,{'Content-Type':'application/json'});res.end(JSON.stringify({enabled:false,brand:'MOONBOP',reason:'newProjectNotConfigured'}));return;}
+  if(urlPath==='/api/config'){res.writeHead(200,{'Content-Type':'application/json'});res.end(JSON.stringify({enabled:false,brand:'ASTRAVA',reason:'newProjectNotConfigured'}));return;}
   const relPath = urlPath === '/' ? 'index.html' : urlPath.replace(/^\/+/, '');
   const fullPath = path.resolve(ROOT, relPath);
 

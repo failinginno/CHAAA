@@ -1,6 +1,6 @@
 export const WEIGHTS=[740000,180000,60000,15000,5000];
 export const RATES=[5000,50000,100000,300000,600000];
-export const ART_BY_TIER=[[0,1,2,3],[4,5,6],[7,8],[9,10],[11]];
+export const ART_BY_TIER=[[0, 1, 2, 3, 12, 13, 14, 15, 24, 25, 26, 27], [4, 5, 6, 16, 17, 18, 28, 29, 30], [7, 8, 19, 20, 31, 32], [9, 10, 21, 22, 33, 34], [11, 23, 35]];
 export const SCALE=10n**18n;
 export const uid=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
 export function secureInt(max){if(!Number.isSafeInteger(max)||max<1)throw Error('Invalid random range');const limit=Math.floor(4294967296/max)*max;let x;do{x=crypto.getRandomValues(new Uint32Array(1))[0];}while(x>=limit);return x%max;}

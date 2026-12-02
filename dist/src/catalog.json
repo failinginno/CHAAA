@@ -5,7 +5,7 @@
     "trait": "月球邮差",
     "tag": "POST",
     "tier": 0,
-    "serial": "001/012",
+    "serial": "001/036",
     "rarity": "common",
     "rarityMark": "✦",
     "rarityLabel": "普通",
@@ -17,7 +17,9 @@
     "character": {
       "image": "assets/art/character-01.webp",
       "rigged": false
-    }
+    },
+    "collection": "harbor",
+    "story": "跨越三座月港，诺莉仍会把每封迟来的信亲手交给收信人。"
   },
   {
     "id": "milo",
@@ -25,7 +27,7 @@
     "trait": "失重修理师",
     "tag": "FIX",
     "tier": 0,
-    "serial": "002/012",
+    "serial": "002/036",
     "rarity": "common",
     "rarityMark": "✦",
     "rarityLabel": "普通",
@@ -37,7 +39,9 @@
     "character": {
       "image": "assets/art/character-02.webp",
       "rigged": false
-    }
+    },
+    "collection": "harbor",
+    "story": "他随身携带的扳手，修好过飞船，也修好过一家小店的烤箱。"
   },
   {
     "id": "fern",
@@ -45,7 +49,7 @@
     "trait": "温室管理员",
     "tag": "GROW",
     "tier": 0,
-    "serial": "003/012",
+    "serial": "003/036",
     "rarity": "common",
     "rarityMark": "✦",
     "rarityLabel": "普通",
@@ -57,7 +61,9 @@
     "character": {
       "image": "assets/art/character-03.webp",
       "rigged": false
-    }
+    },
+    "collection": "harbor",
+    "story": "温室里最小的种子，有一天会长成能为整个星港遮阴的树。"
   },
   {
     "id": "otto",
@@ -65,7 +71,7 @@
     "trait": "深夜电台",
     "tag": "RADIO",
     "tier": 0,
-    "serial": "004/012",
+    "serial": "004/036",
     "rarity": "common",
     "rarityMark": "✦",
     "rarityLabel": "普通",
@@ -77,7 +83,9 @@
     "character": {
       "image": "assets/art/character-04.webp",
       "rigged": false
-    }
+    },
+    "collection": "harbor",
+    "story": "他在每晚的最后一首歌后，为仍未归家的船队留下一句晚安。"
   },
   {
     "id": "peppa",
@@ -85,7 +93,7 @@
     "trait": "彗星面馆主厨",
     "tag": "COOK",
     "tier": 1,
-    "serial": "005/012",
+    "serial": "005/036",
     "rarity": "rare",
     "rarityMark": "✦✦",
     "rarityLabel": "优良",
@@ -97,7 +105,9 @@
     "character": {
       "image": "assets/art/character-05.webp",
       "rigged": false
-    }
+    },
+    "collection": "harbor",
+    "story": "一碗热面，是她送给所有远航者最郑重的祝福。"
   },
   {
     "id": "cosmo",
@@ -105,7 +115,7 @@
     "trait": "慢半拍观星家",
     "tag": "LOOK",
     "tier": 1,
-    "serial": "006/012",
+    "serial": "006/036",
     "rarity": "rare",
     "rarityMark": "✦✦",
     "rarityLabel": "优良",
@@ -117,7 +127,9 @@
     "character": {
       "image": "assets/art/character-06.webp",
       "rigged": false
-    }
+    },
+    "collection": "harbor",
+    "story": "他从不急着给新星命名，只是安静等待它讲出自己的故事。"
   },
   {
     "id": "lumi",
@@ -125,7 +137,7 @@
     "trait": "星环轮滑手",
     "tag": "SKATE",
     "tier": 1,
-    "serial": "007/012",
+    "serial": "007/036",
     "rarity": "rare",
     "rarityMark": "✦✦",
     "rarityLabel": "优良",
@@ -137,7 +149,9 @@
     "character": {
       "image": "assets/art/character-07.webp",
       "rigged": false
-    }
+    },
+    "collection": "harbor",
+    "story": "她把环绕小行星的老轨道，变成星港最自由的一段路。"
   },
   {
     "id": "pip",
@@ -145,7 +159,7 @@
     "trait": "太空快递员",
     "tag": "BEEP",
     "tier": 2,
-    "serial": "008/012",
+    "serial": "008/036",
     "rarity": "holo",
     "rarityMark": "✦✦✦",
     "rarityLabel": "稀有",
@@ -157,7 +171,9 @@
     "character": {
       "image": "assets/art/character-08.webp",
       "rigged": false
-    }
+    },
+    "collection": "harbor",
+    "story": "无论收件人身在何处，哔普的地图上总会亮着一个目的地。"
   },
   {
     "id": "nova",
@@ -165,7 +181,7 @@
     "trait": "流星试飞员",
     "tag": "FLY",
     "tier": 2,
-    "serial": "009/012",
+    "serial": "009/036",
     "rarity": "holo",
     "rarityMark": "✦✦✦",
     "rarityLabel": "稀有",
@@ -177,7 +193,9 @@
     "character": {
       "image": "assets/art/character-09.webp",
       "rigged": false
-    }
+    },
+    "collection": "harbor",
+    "story": "她把每次失败的飞行，都画成日记里一颗小小的流星。"
   },
   {
     "id": "rio",
@@ -185,7 +203,7 @@
     "trait": "月鲸领航员",
     "tag": "DREAM",
     "tier": 3,
-    "serial": "010/012",
+    "serial": "010/036",
     "rarity": "ultra",
     "rarityMark": "✦✦✦✦",
     "rarityLabel": "史诗",
@@ -197,7 +215,9 @@
     "character": {
       "image": "assets/art/character-10.webp",
       "rigged": false
-    }
+    },
+    "collection": "harbor",
+    "story": "月鲸从不需要缰绳，只认得那位会唱旧摇篮曲的少年。"
   },
   {
     "id": "sol",
@@ -205,7 +225,7 @@
     "trait": "小太阳船长",
     "tag": "SHINE",
     "tier": 3,
-    "serial": "011/012",
+    "serial": "011/036",
     "rarity": "ultra",
     "rarityMark": "✦✦✦✦",
     "rarityLabel": "史诗",
@@ -217,7 +237,9 @@
     "character": {
       "image": "assets/art/character-11.webp",
       "rigged": false
-    }
+    },
+    "collection": "harbor",
+    "story": "她说太阳并不遥远，因为每个人都能在掌心留住一点温暖。"
   },
   {
     "id": "eon",
@@ -225,7 +247,7 @@
     "trait": "第十三个月亮",
     "tag": "BEYOND",
     "tier": 4,
-    "serial": "012/012",
+    "serial": "012/036",
     "rarity": "secret",
     "rarityMark": "✦✦✦✦✦",
     "rarityLabel": "传说",
@@ -237,6 +259,536 @@
     "character": {
       "image": "assets/art/character-12.webp",
       "rigged": false
-    }
+    },
+    "collection": "harbor",
+    "story": "没有人记得他的来历，只有每隔十三年出现的轨道会为他让路。"
+  },
+  {
+    "id": "lyra",
+    "name": "莱拉",
+    "trait": "星灯守望者",
+    "tag": "BEACON",
+    "tier": 0,
+    "serial": "013/036",
+    "rarity": "common",
+    "rarityMark": "✦",
+    "rarityLabel": "普通",
+    "frameBg": "#b5c3c7",
+    "plaqueBg": "#fff5df",
+    "edgeColor": "#263544",
+    "textColor": "#182b3b",
+    "windowBg": "#213c52",
+    "character": {
+      "image": "assets/art/character-13.webp",
+      "rigged": false
+    },
+    "collection": "orbit",
+    "story": "每当船队迷失方向，她都会点亮月崖上最后一盏灯。"
+  },
+  {
+    "id": "brio",
+    "name": "布里奥",
+    "trait": "失重烘焙师",
+    "tag": "BAKE",
+    "tier": 0,
+    "serial": "014/036",
+    "rarity": "common",
+    "rarityMark": "✦",
+    "rarityLabel": "普通",
+    "frameBg": "#b5c3c7",
+    "plaqueBg": "#fff5df",
+    "edgeColor": "#263544",
+    "textColor": "#182b3b",
+    "windowBg": "#213c52",
+    "character": {
+      "image": "assets/art/character-14.webp",
+      "rigged": false
+    },
+    "collection": "orbit",
+    "story": "他把刚出炉的可颂放进轨道，等路过的旅人伸手接住。"
+  },
+  {
+    "id": "tavi",
+    "name": "塔薇",
+    "trait": "远频调音师",
+    "tag": "TUNE",
+    "tier": 0,
+    "serial": "015/036",
+    "rarity": "common",
+    "rarityMark": "✦",
+    "rarityLabel": "普通",
+    "frameBg": "#b5c3c7",
+    "plaqueBg": "#fff5df",
+    "edgeColor": "#263544",
+    "textColor": "#182b3b",
+    "windowBg": "#213c52",
+    "character": {
+      "image": "assets/art/character-15.webp",
+      "rigged": false
+    },
+    "collection": "orbit",
+    "story": "再微弱的呼叫，也能被她的旧收音机捕捉。"
+  },
+  {
+    "id": "iris",
+    "name": "伊莉丝",
+    "trait": "轨道图书员",
+    "tag": "READ",
+    "tier": 0,
+    "serial": "016/036",
+    "rarity": "common",
+    "rarityMark": "✦",
+    "rarityLabel": "普通",
+    "frameBg": "#b5c3c7",
+    "plaqueBg": "#fff5df",
+    "edgeColor": "#263544",
+    "textColor": "#182b3b",
+    "windowBg": "#213c52",
+    "character": {
+      "image": "assets/art/character-16.webp",
+      "rigged": false
+    },
+    "collection": "orbit",
+    "story": "这座漂浮图书馆收藏着三百颗星球的晚安故事。"
+  },
+  {
+    "id": "rhea",
+    "name": "蕾娅",
+    "trait": "流星鼓手",
+    "tag": "BEAT",
+    "tier": 1,
+    "serial": "017/036",
+    "rarity": "rare",
+    "rarityMark": "✦✦",
+    "rarityLabel": "优良",
+    "frameBg": "#88d6b5",
+    "plaqueBg": "#fff5df",
+    "edgeColor": "#263544",
+    "textColor": "#182b3b",
+    "windowBg": "#213c52",
+    "character": {
+      "image": "assets/art/character-17.webp",
+      "rigged": false
+    },
+    "collection": "orbit",
+    "story": "她的节拍会在彗星经过时，变成一道明亮的尾迹。"
+  },
+  {
+    "id": "atlas",
+    "name": "阿特拉",
+    "trait": "星图绘制师",
+    "tag": "MAP",
+    "tier": 1,
+    "serial": "018/036",
+    "rarity": "rare",
+    "rarityMark": "✦✦",
+    "rarityLabel": "优良",
+    "frameBg": "#88d6b5",
+    "plaqueBg": "#fff5df",
+    "edgeColor": "#263544",
+    "textColor": "#182b3b",
+    "windowBg": "#213c52",
+    "character": {
+      "image": "assets/art/character-18.webp",
+      "rigged": false
+    },
+    "collection": "orbit",
+    "story": "没人知道宇宙的边界，他却仍每天画下一条新航线。"
+  },
+  {
+    "id": "faye",
+    "name": "菲伊",
+    "trait": "星尘花匠",
+    "tag": "BLOOM",
+    "tier": 1,
+    "serial": "019/036",
+    "rarity": "rare",
+    "rarityMark": "✦✦",
+    "rarityLabel": "优良",
+    "frameBg": "#88d6b5",
+    "plaqueBg": "#fff5df",
+    "edgeColor": "#263544",
+    "textColor": "#182b3b",
+    "windowBg": "#213c52",
+    "character": {
+      "image": "assets/art/character-19.webp",
+      "rigged": false
+    },
+    "collection": "orbit",
+    "story": "她培育的花不会凋谢，只会在无声夜里变成星光。"
+  },
+  {
+    "id": "cedar",
+    "name": "希德",
+    "trait": "月轨列车长",
+    "tag": "RAIL",
+    "tier": 2,
+    "serial": "020/036",
+    "rarity": "holo",
+    "rarityMark": "✦✦✦",
+    "rarityLabel": "稀有",
+    "frameBg": "#76b9ed",
+    "plaqueBg": "#fff5df",
+    "edgeColor": "#263544",
+    "textColor": "#182b3b",
+    "windowBg": "#213c52",
+    "character": {
+      "image": "assets/art/character-20.webp",
+      "rigged": false
+    },
+    "collection": "orbit",
+    "story": "每一班末班车都会多停一分钟，等候追赶月亮的人。"
+  },
+  {
+    "id": "marin",
+    "name": "玛琳",
+    "trait": "星海潜航员",
+    "tag": "DIVE",
+    "tier": 2,
+    "serial": "021/036",
+    "rarity": "holo",
+    "rarityMark": "✦✦✦",
+    "rarityLabel": "稀有",
+    "frameBg": "#76b9ed",
+    "plaqueBg": "#fff5df",
+    "edgeColor": "#263544",
+    "textColor": "#182b3b",
+    "windowBg": "#213c52",
+    "character": {
+      "image": "assets/art/character-21.webp",
+      "rigged": false
+    },
+    "collection": "orbit",
+    "story": "她在没有海水的地方，发现了整片呼吸的珊瑚。"
+  },
+  {
+    "id": "orion",
+    "name": "奥里恩",
+    "trait": "极光演奏家",
+    "tag": "AURA",
+    "tier": 3,
+    "serial": "022/036",
+    "rarity": "ultra",
+    "rarityMark": "✦✦✦✦",
+    "rarityLabel": "史诗",
+    "frameBg": "#caabeb",
+    "plaqueBg": "#fff5df",
+    "edgeColor": "#263544",
+    "textColor": "#182b3b",
+    "windowBg": "#213c52",
+    "character": {
+      "image": "assets/art/character-22.webp",
+      "rigged": false
+    },
+    "collection": "orbit",
+    "story": "琴弓划过深空，绿色极光便顺着旋律慢慢铺开。"
+  },
+  {
+    "id": "vesa",
+    "name": "薇莎",
+    "trait": "引力工程师",
+    "tag": "ORBIT",
+    "tier": 3,
+    "serial": "023/036",
+    "rarity": "ultra",
+    "rarityMark": "✦✦✦✦",
+    "rarityLabel": "史诗",
+    "frameBg": "#caabeb",
+    "plaqueBg": "#fff5df",
+    "edgeColor": "#263544",
+    "textColor": "#182b3b",
+    "windowBg": "#213c52",
+    "character": {
+      "image": "assets/art/character-23.webp",
+      "rigged": false
+    },
+    "collection": "orbit",
+    "story": "她把失控的重力装进小盒子，让整座星港重新升起。"
+  },
+  {
+    "id": "aurea",
+    "name": "奥蕾雅",
+    "trait": "星河守序者",
+    "tag": "COSMOS",
+    "tier": 4,
+    "serial": "024/036",
+    "rarity": "secret",
+    "rarityMark": "✦✦✦✦✦",
+    "rarityLabel": "传说",
+    "frameBg": "#f9ca65",
+    "plaqueBg": "#fff5df",
+    "edgeColor": "#263544",
+    "textColor": "#182b3b",
+    "windowBg": "#213c52",
+    "character": {
+      "image": "assets/art/character-24.webp",
+      "rigged": false
+    },
+    "collection": "orbit",
+    "story": "她掌心的星河里，仍保存着宇宙诞生时的第一束光。"
+  },
+  {
+    "id": "finn",
+    "name": "芬恩",
+    "trait": "月面摄影师",
+    "tag": "FILM",
+    "tier": 0,
+    "serial": "025/036",
+    "rarity": "common",
+    "rarityMark": "✦",
+    "rarityLabel": "普通",
+    "frameBg": "#b5c3c7",
+    "plaqueBg": "#fff5df",
+    "edgeColor": "#263544",
+    "textColor": "#182b3b",
+    "windowBg": "#213c52",
+    "character": {
+      "image": "assets/art/character-25.webp",
+      "rigged": false
+    },
+    "collection": "dawn",
+    "story": "他用最后一格胶片，记录下星港最普通的一次日落。"
+  },
+  {
+    "id": "vera",
+    "name": "维拉",
+    "trait": "穹顶建筑师",
+    "tag": "BUILD",
+    "tier": 0,
+    "serial": "026/036",
+    "rarity": "common",
+    "rarityMark": "✦",
+    "rarityLabel": "普通",
+    "frameBg": "#b5c3c7",
+    "plaqueBg": "#fff5df",
+    "edgeColor": "#263544",
+    "textColor": "#182b3b",
+    "windowBg": "#213c52",
+    "character": {
+      "image": "assets/art/character-26.webp",
+      "rigged": false
+    },
+    "collection": "dawn",
+    "story": "她设计的每扇窗，都刚好能看见一颗属于你的星。"
+  },
+  {
+    "id": "ren",
+    "name": "任舟",
+    "trait": "浮光茶师",
+    "tag": "TEA",
+    "tier": 0,
+    "serial": "027/036",
+    "rarity": "common",
+    "rarityMark": "✦",
+    "rarityLabel": "普通",
+    "frameBg": "#b5c3c7",
+    "plaqueBg": "#fff5df",
+    "edgeColor": "#263544",
+    "textColor": "#182b3b",
+    "windowBg": "#213c52",
+    "character": {
+      "image": "assets/art/character-27.webp",
+      "rigged": false
+    },
+    "collection": "dawn",
+    "story": "只需半杯月露，就能泡出一整晚安静的星空。"
+  },
+  {
+    "id": "pola",
+    "name": "珀拉",
+    "trait": "天候观察员",
+    "tag": "CLOUD",
+    "tier": 0,
+    "serial": "028/036",
+    "rarity": "common",
+    "rarityMark": "✦",
+    "rarityLabel": "普通",
+    "frameBg": "#b5c3c7",
+    "plaqueBg": "#fff5df",
+    "edgeColor": "#263544",
+    "textColor": "#182b3b",
+    "windowBg": "#213c52",
+    "character": {
+      "image": "assets/art/character-28.webp",
+      "rigged": false
+    },
+    "collection": "dawn",
+    "story": "她的玻璃瓶装着微风，也装着下一场星尘雨的消息。"
+  },
+  {
+    "id": "sylva",
+    "name": "希尔薇",
+    "trait": "星云舞者",
+    "tag": "DANCE",
+    "tier": 1,
+    "serial": "029/036",
+    "rarity": "rare",
+    "rarityMark": "✦✦",
+    "rarityLabel": "优良",
+    "frameBg": "#88d6b5",
+    "plaqueBg": "#fff5df",
+    "edgeColor": "#263544",
+    "textColor": "#182b3b",
+    "windowBg": "#213c52",
+    "character": {
+      "image": "assets/art/character-29.webp",
+      "rigged": false
+    },
+    "collection": "dawn",
+    "story": "丝带轻轻一转，遥远的星云就跟着改变了形状。"
+  },
+  {
+    "id": "elio",
+    "name": "埃利奥",
+    "trait": "月轮钟匠",
+    "tag": "TIME",
+    "tier": 1,
+    "serial": "030/036",
+    "rarity": "rare",
+    "rarityMark": "✦✦",
+    "rarityLabel": "优良",
+    "frameBg": "#88d6b5",
+    "plaqueBg": "#fff5df",
+    "edgeColor": "#263544",
+    "textColor": "#182b3b",
+    "windowBg": "#213c52",
+    "character": {
+      "image": "assets/art/character-30.webp",
+      "rigged": false
+    },
+    "collection": "dawn",
+    "story": "他修好过无数时钟，却总把与老友的相聚留得长一些。"
+  },
+  {
+    "id": "kira",
+    "name": "琪拉",
+    "trait": "彗星驭手",
+    "tag": "RIDE",
+    "tier": 1,
+    "serial": "031/036",
+    "rarity": "rare",
+    "rarityMark": "✦✦",
+    "rarityLabel": "优良",
+    "frameBg": "#88d6b5",
+    "plaqueBg": "#fff5df",
+    "edgeColor": "#263544",
+    "textColor": "#182b3b",
+    "windowBg": "#213c52",
+    "character": {
+      "image": "assets/art/character-31.webp",
+      "rigged": false
+    },
+    "collection": "dawn",
+    "story": "她的车灯总朝着未知亮起，车尾却挂着写给家人的明信片。"
+  },
+  {
+    "id": "arlo",
+    "name": "阿洛",
+    "trait": "陨星考古员",
+    "tag": "RELIC",
+    "tier": 2,
+    "serial": "032/036",
+    "rarity": "holo",
+    "rarityMark": "✦✦✦",
+    "rarityLabel": "稀有",
+    "frameBg": "#76b9ed",
+    "plaqueBg": "#fff5df",
+    "edgeColor": "#263544",
+    "textColor": "#182b3b",
+    "windowBg": "#213c52",
+    "character": {
+      "image": "assets/art/character-32.webp",
+      "rigged": false
+    },
+    "collection": "dawn",
+    "story": "一块小小的晶体，藏着比月亮更古老的海洋。"
+  },
+  {
+    "id": "nael",
+    "name": "纳尔",
+    "trait": "星座雕刻师",
+    "tag": "CRAFT",
+    "tier": 2,
+    "serial": "033/036",
+    "rarity": "holo",
+    "rarityMark": "✦✦✦",
+    "rarityLabel": "稀有",
+    "frameBg": "#76b9ed",
+    "plaqueBg": "#fff5df",
+    "edgeColor": "#263544",
+    "textColor": "#182b3b",
+    "windowBg": "#213c52",
+    "character": {
+      "image": "assets/art/character-33.webp",
+      "rigged": false
+    },
+    "collection": "dawn",
+    "story": "他的刻刀没有声音，每次落下都会多一颗新星。"
+  },
+  {
+    "id": "selene",
+    "name": "瑟琳",
+    "trait": "远航指挥官",
+    "tag": "VOYAGE",
+    "tier": 3,
+    "serial": "034/036",
+    "rarity": "ultra",
+    "rarityMark": "✦✦✦✦",
+    "rarityLabel": "史诗",
+    "frameBg": "#caabeb",
+    "plaqueBg": "#fff5df",
+    "edgeColor": "#263544",
+    "textColor": "#182b3b",
+    "windowBg": "#213c52",
+    "character": {
+      "image": "assets/art/character-34.webp",
+      "rigged": false
+    },
+    "collection": "dawn",
+    "story": "她把所有人的归途标成金色，再独自驶向未命名的星域。"
+  },
+  {
+    "id": "noctis",
+    "name": "诺克提斯",
+    "trait": "蚀月继承者",
+    "tag": "ECLIPSE",
+    "tier": 3,
+    "serial": "035/036",
+    "rarity": "ultra",
+    "rarityMark": "✦✦✦✦",
+    "rarityLabel": "史诗",
+    "frameBg": "#caabeb",
+    "plaqueBg": "#fff5df",
+    "edgeColor": "#263544",
+    "textColor": "#182b3b",
+    "windowBg": "#213c52",
+    "character": {
+      "image": "assets/art/character-35.webp",
+      "rigged": false
+    },
+    "collection": "dawn",
+    "story": "当两轮月亮重合，他会替漫长的黑夜守住最后一线光。"
+  },
+  {
+    "id": "auren",
+    "name": "奥伦",
+    "trait": "晨曦缔造者",
+    "tag": "DAWN",
+    "tier": 4,
+    "serial": "036/036",
+    "rarity": "secret",
+    "rarityMark": "✦✦✦✦✦",
+    "rarityLabel": "传说",
+    "frameBg": "#f9ca65",
+    "plaqueBg": "#fff5df",
+    "edgeColor": "#263544",
+    "textColor": "#182b3b",
+    "windowBg": "#213c52",
+    "character": {
+      "image": "assets/art/character-36.webp",
+      "rigged": false
+    },
+    "collection": "dawn",
+    "story": "她从第一缕晨光中走来，把沉睡的星港唤醒。"
   }
 ]
