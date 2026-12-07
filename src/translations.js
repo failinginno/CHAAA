@@ -1,4 +1,8 @@
 export const EN = {
+"官方代币 CA · BNB Chain":"Official Token CA · BNB Chain",
+"复制 CA":"Copy CA",
+"CA 已复制":"CA copied",
+"请手动复制下方 CA":"Please copy the CA below manually",
 "首次免费抽卡":"First Free Draw",
 "首次相遇，由我们邀请":"Your first discovery is on us",
 "每个钱包免费单抽一次 · 无需持仓":"One free draw per wallet \u00b7 No token holdings required",

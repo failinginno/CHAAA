@@ -1,3 +1,4 @@
+import {TOKEN_ADDRESS} from './project-config.js';
 import {walletIcon} from './wallet-icons.js';
 import {submitVouchers} from './voucher-client.js';
 import {createWalletRegistry,escapeHTML as esc} from './wallets.js';
@@ -18,6 +19,7 @@ function update(){emit('inventory',{count:token&&liveCoupons?new Set(liveCards.f
 function updateWelcome(){const used=liveCoupons?.welcome?.used;$('#welcomeDrawBtn').disabled=!!used||busy||revealBusy||!!activeOrder||!!pendingLiveOrder||(!!token&&(!config?.enabled||!config?.welcomeDrawSupported));$('#welcomeDrawBtn').textContent=used?'首次免费单抽已领取':!token?'连接钱包领取免费单抽':'领取首次免费单抽';$('#welcomeDrawNote').textContent=used?'每个钱包限一次 · 已加入你的收藏':'每个钱包免费单抽一次 · 无需持仓';}
 async function welcomeDraw(){if(!token){walletRegistry.scan();renderWallet();if(!$('#walletDialog').open)$('#walletDialog').showModal();toast('连接并验证钱包后可免费单抽一次');return;}await exclusive(async()=>{if(!config?.enabled)throw Error('正式抽卡尚未开放');if(activeOrder||pendingLiveOrder)throw Error('请先完成当前卡包');if(liveCoupons?.welcome?.used)throw Error('首次免费单抽已领取');const requestId=sessionStorage.getItem('moonbop-request:'+address)||uid();sessionStorage.setItem('moonbop-request:'+address,requestId);const result=await api('welcome-draw',{count:1,requestId});if(result.status!=='ready'){pendingLiveOrder=result;await loadLive();toast('免费抽卡结果已保存，正在确认奖励');return;}await finishLiveDraw(result);});}
 $('#welcomeDrawBtn').onclick=welcomeDraw;
+$('#copyTokenAddress').onclick=async()=>{try{await navigator.clipboard.writeText(TOKEN_ADDRESS);toast('CA 已复制');}catch{toast('请手动复制下方 CA');}};
 async function refreshService(){try{config=await api('config');serviceError=null;}catch{config=null;serviceError='无法连接正式后端，请稍后重试';}update();}
 function panel(open){$('#ticketPanel').hidden=!open;$('#ticketPanelToggle').setAttribute('aria-expanded',String(open));$('#ticketPanelToggle').classList.toggle('panel-closed',!open);$('#ticketPanelToggle i').textContent=open?'收起':'展开';}
 $('#ticketPanelToggle').onclick=()=>panel($('#ticketPanel').hidden);$('#closeTicketPanel').onclick=()=>panel(false);

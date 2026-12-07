@@ -6,7 +6,7 @@
   "rewardIssuer": "0x78732bC5dcC64644346011066e01cb941A1b2255",
   "rewardVaultAddress": "0x4c33d5d7750C9c0D9D071d45AE36979ef993A7d7",
   "taxTreasuryAddress": "0x892a0793aff480239bdddd95f4fa24a43e6b4666",
-  "deploymentStatus": "awaiting-new-token-address",
+  "deploymentStatus": "token-configured-backend-verification-required",
   "flapFundsRecipient": "Use deployed TaxTreasury address, not managementWallet",
   "constructorArguments": {
     "RewardVault": [
@@ -18,7 +18,7 @@
       "rewardVaultAddress"
     ]
   },
-  "tokenAddress": null,
+  "tokenAddress": "0x3cc49a29243756e2a7afc39d2ebcc4c2a042ffff",
   "serverIssuer": "0x78732bC5dcC64644346011066e01cb941A1b2255",
   "launchEnabled": false,
   "rewardVaultRuntimeHash": "0x62bc1b2bab55844e8d6f6228d7230758d8b2e56e66077c80407218e9ed9b8c1d",
