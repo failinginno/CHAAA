@@ -10,7 +10,7 @@ async function start(input=process.env){
  const registrationMode=env.DRAW_REWARD_REGISTRATION||'server',manualIssuer=env.DRAW_MANUAL_ISSUER;
  if(!['server','admin-wallet','voucher'].includes(registrationMode))throw Error('Invalid registration mode');
  const required=['DRAW_TOKEN_ADDRESS','DRAW_VAULT_ADDRESS','DRAW_PAYMENT_RECIPIENT','DRAW_START_BLOCK','DRAW_RPC_URL',registrationMode==='admin-wallet'?'DRAW_MANUAL_ISSUER':'DRAW_ISSUER_KEY'];
- const present=required.every(k=>!!env[k]);let service=null,provider=null,reason=present?'initializing':'newProjectNotConfigured',running=false,stopping=false,closePromise=null,lastSyncAt=null,failures=0;
+ const present=required.every(k=>!!env[k]);let service=null,provider=null,reason=present?'initializing':!env.DRAW_TOKEN_ADDRESS?'tokenAddressPending':'newProjectNotConfigured',running=false,stopping=false,closePromise=null,lastSyncAt=null,failures=0;
  const backupStore=env.DRAW_BACKUP_DIR&&env.DRAW_BACKUP_KEY?new (require('./backups.cjs').BackupStore)({directory:env.DRAW_BACKUP_DIR,encryptionKey:env.DRAW_BACKUP_KEY,retention:Number(env.DRAW_BACKUP_RETENTION||24)}):null;
  const backupInterval=Number(env.DRAW_BACKUP_INTERVAL_SECONDS||900)*1000;
  const log=(event,extra={})=>console.log(JSON.stringify({time:new Date().toISOString(),event,...extra}));
