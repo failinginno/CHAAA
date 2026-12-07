@@ -30,6 +30,7 @@ function apiServer(service,{origin,allowedOrigins=[],port=4175,host='127.0.0.1',
    if(p==='/api/admin/rewards'&&req.method==='GET')return reply(200,await service.manual.pending(address));
    const adminOrder=p.match(/^\/api\/admin\/rewards\/([a-f0-9]{64})\/reconcile$/);if(adminOrder&&req.method==='POST')return reply(200,await service.manual.reconcile(address,adminOrder[1]));
    if(p==='/api/coupons'&&req.method==='GET')return reply(200,await service.coupons.balance(address));
+   if(p==='/api/welcome-draw'&&req.method==='POST'){if(b.count!==undefined&&b.count!==1)return reply(400,{error:'Welcome draw is single-card only'});return reply(200,await service.coupons.welcomeDraw(address,b.requestId));}
    if(p==='/api/coupon-draw'&&req.method==='POST')return reply(200,await service.coupons.draw(address,b.count,b.requestId));
    if(p==='/api/fusion/prepare'&&req.method==='POST')return reply(200,await service.fusion.prepare(address,b.ids,b.requestId));
    if(p==='/api/fusion'&&req.method==='GET')return reply(200,await service.fusion.inventory(address));

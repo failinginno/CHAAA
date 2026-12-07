@@ -9,6 +9,7 @@ class CouponStore{
   service.db.exec(`CREATE TABLE IF NOT EXISTS coupon_funding(id TEXT PRIMARY KEY,block INTEGER,blockHash TEXT,snapshot INTEGER,amount TEXT,units TEXT,supply TEXT);
    CREATE TABLE IF NOT EXISTS coupon_grants(address TEXT,eventId TEXT,units TEXT,PRIMARY KEY(address,eventId));
    CREATE TABLE IF NOT EXISTS coupon_accounts(address TEXT PRIMARY KEY,balance TEXT,spent TEXT);
+   CREATE TABLE IF NOT EXISTS welcome_draws(address TEXT PRIMARY KEY,orderId TEXT UNIQUE NOT NULL,created INTEGER NOT NULL);
    CREATE TABLE IF NOT EXISTS coupon_debits(orderId TEXT PRIMARY KEY,address TEXT,units TEXT);
    CREATE TABLE IF NOT EXISTS coupon_scan(singleton INTEGER PRIMARY KEY CHECK(singleton=1),block INTEGER);`);
   const fundingColumns=service.db.prepare('PRAGMA table_info(coupon_funding)').all().map(c=>c.name);
@@ -61,7 +62,7 @@ class CouponStore{
  minimumHolding(){return ethers.parseUnits(String(policy.minimumHoldingTokens),this.s.decimals);}
  async eligibility(address){const holding=await this.token.balanceOf(address),minimum=this.minimumHolding();return{holdingRaw:holding.toString(),minimumHoldingRaw:minimum.toString(),minimumHoldingTokens:policy.minimumHoldingTokens,holdingEligible:holding>=minimum};}
  account(address){return this.s.db.prepare('SELECT * FROM coupon_accounts WHERE address=?').get(address)||{balance:'0',spent:'0'};}
- balance(address){return this.s.serial(async()=>{await this.scan();await this.accrue(address);const pending=this.s.db.prepare('SELECT COUNT(*) AS n FROM coupon_funding f WHERE NOT EXISTS(SELECT 1 FROM coupon_grants g WHERE g.address=? AND g.eventId=f.id)').get(address).n;return{...this.account(address),...await this.eligibility(address),...this.scanStatus(),scale:SCALE.toString(),fundingWei:FUNDING.toString(),creditsPerFunding:20,guaranteedTopHolders:10,allocationPolicy:'top10-plus-eligible-proportional-v2',pendingEvents:pending,snapshot:'block-before-funding',transferable:false,fixedRedemptionValue:false};});}
+ balance(address){return this.s.serial(async()=>{await this.scan();await this.accrue(address);const pending=this.s.db.prepare('SELECT COUNT(*) AS n FROM coupon_funding f WHERE NOT EXISTS(SELECT 1 FROM coupon_grants g WHERE g.address=? AND g.eventId=f.id)').get(address).n;return{...this.account(address),welcome:this.welcomeStatus(address),...await this.eligibility(address),...this.scanStatus(),scale:SCALE.toString(),fundingWei:FUNDING.toString(),creditsPerFunding:20,guaranteedTopHolders:10,allocationPolicy:'top10-plus-eligible-proportional-v2',pendingEvents:pending,snapshot:'block-before-funding',transferable:false,fixedRedemptionValue:false};});}
  draw(address,count,requestId){return this.s.serial(async()=>{const s=this.s;
   if(![1,5].includes(count)||!/^[a-f0-9]{32}$/.test(requestId||''))reject('Invalid coupon draw');
   let order=s.db.prepare("SELECT * FROM orders WHERE address=? AND kind='coupon' AND requestId=?").get(address,requestId);
@@ -75,6 +76,18 @@ class CouponStore{
    s.db.prepare('INSERT INTO coupon_debits VALUES(?,?,?)').run(id,address,cost.toString());s.db.exec('COMMIT');
   }catch(err){s.db.exec('ROLLBACK');throw err;}await s.settle(id);return s.get(address,id);
  });}
- verifyDebit(order){const debit=this.s.db.prepare('SELECT * FROM coupon_debits WHERE orderId=? AND address=?').get(order.id,order.address);if(!debit||BigInt(debit.units)!==BigInt(order.count)*SCALE)reject('Credit debit is missing',503);}
+ welcomeStatus(address){const row=this.s.db.prepare('SELECT orderId FROM welcome_draws WHERE address=?').get(ethers.getAddress(address).toLowerCase());return{available:!row,used:!!row,orderId:row?.orderId||null,count:1,requiresHolding:false};}
+ welcomeDraw(address,requestId){return this.s.serial(async()=>{const s=this.s;address=ethers.getAddress(address);if(!/^[a-f0-9]{32}$/.test(requestId||''))reject('Invalid welcome draw');
+  const prior=this.welcomeStatus(address);if(prior.orderId){await s.settle(prior.orderId);return s.get(address,prior.orderId);}
+  if(!(await s.config()).enabled)reject('Welcome draws are not open',503);
+  const now=Date.now(),id=require('node:crypto').randomBytes(32).toString('hex'),block=await s.provider.getBlockNumber();
+  s.db.exec('BEGIN IMMEDIATE');try{
+   s.db.prepare("INSERT INTO orders(id,address,count,created,expires,block,tx,status,kind,requestId) VALUES(?,?,1,?,?,?,?,'paid','welcome',?)").run(id,address,now,now+1800000,block,'welcome:'+id,requestId);
+   s.db.prepare('INSERT INTO welcome_draws VALUES(?,?,?)').run(address.toLowerCase(),id,now);
+   s.db.prepare('INSERT INTO coupon_debits VALUES(?,?,?)').run(id,address,'0');s.db.exec('COMMIT');
+  }catch(err){s.db.exec('ROLLBACK');throw err;}
+  await s.settle(id);return s.get(address,id);
+ });}
+ verifyDebit(order){if(order.kind==='welcome'){const grant=this.welcomeStatus(order.address),debit=this.s.db.prepare('SELECT * FROM coupon_debits WHERE orderId=? AND address=?').get(order.id,order.address);if(grant.orderId!==order.id||order.count!==1||!debit||debit.units!=='0')reject('Welcome entitlement is missing',503);return;}const debit=this.s.db.prepare('SELECT * FROM coupon_debits WHERE orderId=? AND address=?').get(order.id,order.address);if(!debit||BigInt(debit.units)!==BigInt(order.count)*SCALE)reject('Credit debit is missing',503);}
 }
 module.exports={CouponStore,SCALE,FUNDING};

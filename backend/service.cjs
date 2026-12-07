@@ -54,7 +54,7 @@ class DrawService {
  }catch{}
   if(this.paymentMode==='coupon'&&this.coupons.scanStatus().scanPending){enabled=false;reason='couponSyncing';}
   if(this.db.prepare("SELECT id FROM orders WHERE tx IS NOT NULL AND status!='ready' LIMIT 1").get()){enabled=false;reason='settlementPending';}
-  return{enabled,reason,rewardRegistration:this.registrationMode,voucherClaimsSupported:!!this.vouchers,manualIssuer:this.manualIssuer,fusionSupported:!!this.fusionSupported,batchClaimsSupported:!!this.batchClaimsSupported,fusionPolicy:'unclaimed-only',...this.c,decimals:this.decimals,paymentMode:this.paymentMode,unitCost:this.paymentMode==='coupon'?'1':'100000',couponFundingWei:'50000000000000000',creditsPerFunding:20,guaranteedTopHolders:10,allocationPolicy:'top10-plus-eligible-proportional-v2',rewardCalculation:'sequential-remaining',rewardPolicyApproved:this.rewardPolicyApproved,minimumHoldingTokens:10000,weights,rates,randomness:'trusted-server',version:1};}
+  return{enabled,reason,welcomeDrawSupported:true,rewardRegistration:this.registrationMode,voucherClaimsSupported:!!this.vouchers,manualIssuer:this.manualIssuer,fusionSupported:!!this.fusionSupported,batchClaimsSupported:!!this.batchClaimsSupported,fusionPolicy:'unclaimed-only',...this.c,decimals:this.decimals,paymentMode:this.paymentMode,unitCost:this.paymentMode==='coupon'?'1':'100000',couponFundingWei:'50000000000000000',creditsPerFunding:20,guaranteedTopHolders:10,allocationPolicy:'top10-plus-eligible-proportional-v2',rewardCalculation:'sequential-remaining',rewardPolicyApproved:this.rewardPolicyApproved,minimumHoldingTokens:10000,weights,rates,randomness:'trusted-server',version:1};}
  persistBackup(){return this.backups?this.backups.create(this.db,this.c):Promise.resolve(null);}
  async assertOwner(address){if(ethers.getAddress(address)!==ethers.getAddress(await this.vault.owner()))fail('Vault owner required',403);}
  availableBalance(){return this.vouchers?this.vouchers.available():this.vault.availableBalance();}
@@ -65,7 +65,7 @@ class DrawService {
   if(previous)return this.view(previous);
   const now=Date.now(),id=secret();this.db.prepare('INSERT INTO orders(id,address,count,created,expires,block,status) VALUES(?,?,?,?,?,?,?)').run(id,address,count,now,now+1800000,block,'awaiting');return this.get(address,id);}
  owned(address,id){const o=this.db.prepare('SELECT * FROM orders WHERE id=? AND address=?').get(id,address);if(!o)fail('Order not found',404);return o;}
- view(o){return{id:o.id,count:o.count,status:o.status,expires:o.expires,kind:o.kind||'legacy',requestId:o.requestId,rewardRegistration:this.registrationMode,awaitingAdmin:o.status==='awaiting_admin',tx:o.kind==='coupon'?null:o.tx,error:o.error? 'Settlement pending; retry this order. Do not pay again.':null,cards:o.status==='ready'?JSON.parse(o.cards).map(c=>({id:c.id,hidden:true})):[]};}
+ view(o){return{id:o.id,count:o.count,status:o.status,expires:o.expires,kind:o.kind||'legacy',requestId:o.requestId,rewardRegistration:this.registrationMode,awaitingAdmin:o.status==='awaiting_admin',tx:['coupon','welcome'].includes(o.kind)?null:o.tx,error:o.error? 'Settlement pending; retry this order. Do not pay again.':null,cards:o.status==='ready'?JSON.parse(o.cards).map(c=>({id:c.id,hidden:true})):[]};}
  get(address,id){return this.view(this.owned(address,id));}
  list(address,before=null){if(before){const cursor=this.owned(address,before);return this.db.prepare('SELECT * FROM orders WHERE address=? AND (created<? OR (created=? AND id<?)) ORDER BY created DESC,id DESC LIMIT 100').all(address,cursor.created,cursor.created,cursor.id).map(o=>this.view(o));}return this.db.prepare('SELECT * FROM orders WHERE address=? ORDER BY created DESC,id DESC LIMIT 100').all(address).map(o=>this.view(o));}
  async verify(o,hash){if(!/^0x[0-9a-fA-F]{64}$/.test(hash))fail('Invalid transaction hash');
@@ -85,13 +85,13 @@ class DrawService {
   try{
    const earlier=this.db.prepare("SELECT id FROM orders WHERE tx IS NOT NULL AND status!='ready' ORDER BY created,id LIMIT 1").get();if(earlier?.id!==id)fail('Earlier payment is settling; retry later',503);
    // Finality is rechecked on recovery; never draw from an unconfirmed/orphaned payment.
-   if(o.kind==='coupon')this.coupons.verifyDebit(o);else await this.verify(o,o.tx);
+   if(['coupon','welcome'].includes(o.kind))this.coupons.verifyDebit(o);else await this.verify(o,o.tx);
    if(o.raw){let receipt=await this.provider.getTransactionReceipt(o.hash);if(!receipt){try{await this.provider.broadcastTransaction(o.raw);}catch(e){if(!await this.provider.getTransaction(o.hash))throw e;}receipt=await this.provider.waitForTransaction(o.hash,this.c.confirmations,45000);}
     if(!receipt||(await this.provider.getBlockNumber())-receipt.blockNumber+1<this.c.confirmations)fail('Reservation pending',503);
     this.db.prepare('UPDATE orders SET raw=NULL,hash=NULL WHERE id=?').run(id);
     if(receipt.status!==1)fail('Reservation reverted; retry original order',503);
    }
-   if(!o.cards){const free=await this.availableBalance(),usedArt=new Set();let remaining=free;const selectedRates=o.kind==='coupon'?rates:[50,80,120,200,300];const cards=tiers(o.count,this.rng).map((tier,i)=>{const unused=art[tier].filter(index=>!usedArt.has(index)),pool=unused.length?unused:art[tier],artIndex=pool[randomInt(pool.length)];usedArt.add(artIndex);const basis=o.kind==='coupon'?remaining:free,amount=basis*BigInt(selectedRates[tier])/1000000n;remaining-=amount;return{basis:basis.toString(),id:ethers.keccak256(ethers.toUtf8Bytes(`${this.c.chainId}:${this.c.vault}:${o.tx}:${i}`)),tier,artIndex,amount:amount.toString(),revealed:false};});
+   if(!o.cards){const free=await this.availableBalance(),usedArt=new Set();let remaining=free;const selectedRates=['coupon','welcome'].includes(o.kind)?rates:[50,80,120,200,300];const cards=tiers(o.count,this.rng).map((tier,i)=>{const unused=art[tier].filter(index=>!usedArt.has(index)),pool=unused.length?unused:art[tier],artIndex=pool[randomInt(pool.length)];usedArt.add(artIndex);const basis=['coupon','welcome'].includes(o.kind)?remaining:free,amount=basis*BigInt(selectedRates[tier])/1000000n;remaining-=amount;return{basis:basis.toString(),id:ethers.keccak256(ethers.toUtf8Bytes(`${this.c.chainId}:${this.c.vault}:${o.tx}:${i}`)),tier,artIndex,amount:amount.toString(),revealed:false};});
     if(cards.some(c=>BigInt(c.amount)===0n))fail('Vault needs funding',503);
     this.db.prepare("UPDATE orders SET cards=?,status='reserving' WHERE id=?").run(JSON.stringify(cards),id);o=this.db.prepare('SELECT * FROM orders WHERE id=?').get(id);
    }

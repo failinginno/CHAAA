@@ -50,3 +50,17 @@ test('final signed budget protects outstanding vouchers through retirement and s
  const auth=await e.s.vouchers.authorization(e.user.address,ids);assert.equal(auth.budget.finalBudget,true);await(await claim(e.vault,e.user,auth)).wait();assert.equal(await e.p.getBalance(await e.vault.getAddress()),0n);assert.equal(await e.vault.totalReserved(),0n);
  const forged={totalIssued:(BigInt(final.budget.totalIssued)+1n).toString(),count:(BigInt(final.budget.count)+1n).toString(),finalBudget:false};const sig=await e.issuer.signTypedData(auth.domain,{Budget:types.Budget},forged);await assert.rejects(e.vault.checkpoint(forged,sig));
 }));
+
+test('welcome draw is once per authenticated wallet, needs no holdings or credits and survives restart',()=>environment(async e=>{
+ const wallet=e.stranger;assert.equal((await e.s.coupons.eligibility(wallet.address)).holdingEligible,false);assert.equal(e.s.coupons.account(wallet.address).balance,'0');assert.equal(e.s.coupons.welcomeStatus(wallet.address).available,true);
+ e.s.allowNewOrders=false;await assert.rejects(e.s.coupons.welcomeDraw(wallet.address,'a'.repeat(32)),/not open/);assert.equal(e.s.coupons.welcomeStatus(wallet.address).available,true);e.s.allowNewOrders=true;
+ const [first,repeat]=await Promise.all([e.s.coupons.welcomeDraw(wallet.address,'a'.repeat(32)),e.s.coupons.welcomeDraw(wallet.address.toLowerCase(),'b'.repeat(32))]);assert.equal(first.id,repeat.id);assert.equal(first.kind,'welcome');assert.equal(first.count,1);assert.equal(first.status,'ready');assert.equal(first.tx,null);assert.equal(e.s.coupons.account(wallet.address).balance,'0');assert.equal(e.s.coupons.account(wallet.address).spent,'0');
+ const card=e.s.reveal(wallet.address,first.id,first.cards[0].id);assert.equal(card.amount,ethers.parseEther('0.05').toString());const auth=await e.s.vouchers.authorization(wallet.address,[card.id]);await(await claim(e.vault,wallet,auth)).wait();assert.equal(await e.vault.totalPaid(),BigInt(card.amount));
+ e.s.close();await e.open();assert.equal((await e.s.coupons.welcomeDraw(wallet.address,'c'.repeat(32))).id,first.id);assert.equal(e.s.db.prepare("SELECT COUNT(*) AS n FROM orders WHERE kind='welcome'").get().n,1);assert.equal(e.s.vouchers.state().count,'1');assert.equal(e.s.coupons.welcomeStatus(wallet.address).used,true);
+ const second=await e.s.coupons.welcomeDraw(e.user.address,'d'.repeat(32));assert.notEqual(second.id,first.id);assert.equal(e.s.coupons.account(e.user.address).balance,'20000000000000000000');
+}));
+
+test('welcome draw backup recovery preserves entitlement, cards and budget without another draw',()=>environment(async e=>{
+ const original=e.s.persistBackup.bind(e.s);e.s.persistBackup=async()=>{throw Error('backup interrupted');};await assert.rejects(e.s.coupons.welcomeDraw(e.stranger.address,'e'.repeat(32)),/backup interrupted/);const id=e.s.coupons.welcomeStatus(e.stranger.address).orderId,stored=e.s.db.prepare('SELECT cards FROM orders WHERE id=?').get(id).cards;assert.equal(e.s.vouchers.state().count,'1');
+ e.s.persistBackup=original;const recovered=await e.s.coupons.welcomeDraw(e.stranger.address,'f'.repeat(32));assert.equal(recovered.id,id);assert.equal(recovered.status,'ready');assert.equal(e.s.db.prepare('SELECT cards FROM orders WHERE id=?').get(id).cards,stored);assert.equal(e.s.vouchers.state().count,'1');
+}));
