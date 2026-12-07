@@ -1,0 +1,7 @@
+{
+  "chainId": 56,
+  "address": "0x78732bC5dcC64644346011066e01cb941A1b2255",
+  "purpose": "RewardVault issuer only; not treasury owner",
+  "privateKeyLocation": "backend/.env (git ignored, never served)",
+  "createdOrReused": true
+}

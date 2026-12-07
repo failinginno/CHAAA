@@ -63,3 +63,17 @@ body[data-view]:not([data-view="draw"]) #shakeBtn,body:has(#stage .card) #shakeB
 @keyframes shake-ripple{0%{scale:1;opacity:.9;border-color:var(--shake-color)}100%{scale:1.22 1.6;opacity:0;border-color:var(--shake-color)}}
 @media(max-width:600px){#shakeBtn{min-width:156px;height:43px;padding:0 16px;font-size:14px;gap:7px}.shake-symbol{width:19px;height:19px}}
 @media(prefers-reduced-motion:reduce){#shakeBtn,#shakeBtn:before,#shakeBtn:after,#shakeBtn.is-peeking,.shake-symbol{animation:none!important}#shakeBtn.is-peeking{border-color:var(--shake-color)}}
+
+/* Cinematic reveal layers stay inside the card; the library owns its 3D transform. */
+.reveal-sweep{position:absolute;inset:6% 5% 25%;z-index:5;pointer-events:none;overflow:hidden;border-radius:3px;opacity:0;background:linear-gradient(115deg,transparent 15%,rgba(var(--grade-rgb),.2) 35%,#ffffffe0 48%,rgba(var(--grade-rgb),.32) 56%,transparent 75%);mix-blend-mode:screen;translate:-110% 0}
+.card.reveal-unveiled .reveal-sweep{animation:reveal-silk 850ms cubic-bezier(.15,.65,.25,1) both}
+.card.rarity-ultra.reveal-unveiled .reveal-sweep{animation-duration:1150ms}
+.card.rarity-secret.reveal-unveiled .reveal-sweep{animation-duration:1400ms}
+.card.reveal-charging .card-back:after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,transparent 24%,rgba(var(--grade-rgb),.1) 38%,#fff8df88 49%,rgba(var(--grade-rgb),.35) 54%,transparent 68%);background-size:250% 100%;animation:reveal-anticipation 700ms cubic-bezier(.2,.6,.35,1) both}
+.card.rarity-ultra.reveal-charging .card-back:after,.card.rarity-secret.reveal-charging .card-back:after{background-image:linear-gradient(115deg,transparent 10%,rgba(var(--grade-rgb),.35) 38%,#fff8dfcc 49%,rgba(var(--grade-rgb),.45) 56%,transparent 80%)}
+.card.is-revealing{pointer-events:none}.card.is-revealing .grade-emblem{box-shadow:0 0 16px rgba(var(--grade-rgb),.6)}
+#stage:has(.card.is-revealing.rarity-ultra) .stage-world,#stage:has(.card.is-revealing.rarity-secret) .stage-world{opacity:.36;filter:saturate(.7)}
+.stage-world{transition:opacity .5s ease,filter .5s ease}
+@keyframes reveal-anticipation{from{background-position:150% 0;opacity:0}40%{opacity:1}to{background-position:-60% 0;opacity:.65}}
+@keyframes reveal-silk{0%{translate:-110% 0;opacity:0}12%{opacity:1}75%{opacity:.85}100%{translate:110% 0;opacity:0}}
+@media(prefers-reduced-motion:reduce){.reveal-sweep,.card.reveal-charging .card-back:after{display:none}.stage-world{transition:none!important}}

@@ -1,7 +1,7 @@
 {
-  "name": "astrava",
+  "name": "4relic",
   "version": "1.0.0",
-  "description": "ASTRAVA · 星序典藏 — original stellar character collectibles, powered by prism-holo-pack",
+  "description": "4RELIC · 肆境秘藏 — original stellar character collectibles, powered by prism-holo-pack",
   "type": "module",
   "scripts": {
     "start": "node scripts/build.mjs && node server.mjs",
@@ -9,7 +9,15 @@
     "test": "node --test tests/*.test.mjs",
     "start:live": "node --env-file-if-exists=backend/.env backend/start.cjs",
     "build": "node scripts/build.mjs",
-    "test:backend": "node --test --test-concurrency=1 tests/backend.test.cjs"
+    "test:backend": "node --test --test-concurrency=1 tests/backend.test.cjs",
+    "compile:vault": "node scripts/compile-vault.cjs",
+    "start:admin": "node deployment/serve.mjs",
+    "prepare:issuer": "node scripts/prepare-issuer.cjs",
+    "test:contracts": "node --test tests/treasury.test.cjs",
+    "test:all": "npm test && node --test --test-concurrency=1 tests/backend.test.cjs tests/treasury.test.cjs tests/manual-rewards.test.cjs tests/voucher.test.cjs tests/ops.test.cjs",
+    "backup:restore": "node --env-file-if-exists=backend/.env scripts/restore-backup.cjs",
+    "start:production": "node backend/start.cjs",
+    "check:rpc": "node --env-file-if-exists=backend/.env scripts/check-rpc.cjs"
   },
   "keywords": [
     "interactive-design",
@@ -28,12 +36,14 @@
   },
   "homepage": "https://simplemkt.cn/zh/lab/prism-holo-pack/",
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=24.0.0"
   },
   "dependencies": {
-    "ethers": "6.15.0"
+    "ethers": "6.15.0",
+    "@openzeppelin/contracts": "5.4.0"
   },
   "devDependencies": {
-    "ganache": "7.9.2"
+    "ganache": "7.9.2",
+    "solc": "0.8.30"
   }
 }

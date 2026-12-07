@@ -21,7 +21,10 @@ const MIME = {
 
 const server = http.createServer((req, res) => {
   let urlPath;try{urlPath = decodeURIComponent((req.url || '/').split('?')[0]);}catch{res.writeHead(400);res.end();return;}
-  if(urlPath==='/api/config'){res.writeHead(200,{'Content-Type':'application/json'});res.end(JSON.stringify({enabled:false,brand:'ASTRAVA',reason:'newProjectNotConfigured'}));return;}
+  if(urlPath.startsWith('/api/')||urlPath==='/healthz'||urlPath==='/readyz'){
+    const upstream=http.request({hostname:'127.0.0.1',port:4182,path:req.url,method:req.method,headers:req.headers},response=>{res.writeHead(response.statusCode,response.headers);response.pipe(res);});
+    upstream.on('error',()=>{res.writeHead(503,{'Content-Type':'application/json'});res.end(JSON.stringify({error:'正式后端暂不可用'}));});req.pipe(upstream);return;
+  }
   const relPath = urlPath === '/' ? 'index.html' : urlPath.replace(/^\/+/, '');
   const fullPath = path.resolve(ROOT, relPath);
 

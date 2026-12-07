@@ -1,0 +1,50 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const {ethers}=require('ethers');
+const ganache=require('ganache');
+const treasury=require('../artifacts/TaxTreasury.json');
+const reward=require('../artifacts/RewardVault.json');
+
+test('treasury admin, tax funding, rotation, withdrawals and reserved reward isolation',async()=>{
+ const rpc=ganache.provider({logging:{quiet:true}});
+ const provider=new ethers.BrowserProvider(rpc,undefined,{cacheTimeout:-1});
+ try{
+  const admin=await provider.getSigner(0),next=await provider.getSigner(1),user=await provider.getSigner(2);
+  const adminAddress=await admin.getAddress(),nextAddress=await next.getAddress(),userAddress=await user.getAddress();
+  const vault=await new ethers.ContractFactory(reward.abi,reward.bytecode,admin).deploy(adminAddress,adminAddress);await vault.waitForDeployment();
+  const tax=await new ethers.ContractFactory(treasury.abi,treasury.bytecode,admin).deploy(adminAddress,await vault.getAddress());await tax.waitForDeployment();
+  const address=await tax.getAddress(),vaddr=await vault.getAddress();
+  await(await user.sendTransaction({to:address,value:1000n})).wait();
+  assert.equal(await provider.getBalance(address),1000n);
+  await assert.rejects(tax.connect(user).setRewardVault(userAddress));
+  await assert.rejects(tax.connect(user).withdrawAllBNB(userAddress));
+  await assert.rejects(tax.connect(user).forwardAllToVault());
+  await assert.rejects(tax.setRewardVault(ethers.ZeroAddress));
+  await assert.rejects(tax.setRewardVault(address));
+  await assert.rejects(tax.withdrawBNB(userAddress,1001n));
+  await assert.rejects(tax.withdrawBNB(userAddress,0));
+  await(await tax.forwardToVault(600n)).wait();
+  assert.equal(await provider.getBalance(vaddr),600n);
+  const id=ethers.id('reserved');await(await vault.reserveReward(id,userAddress,500n)).wait();
+  await(await tax.setRewardVault(nextAddress)).wait();
+  assert.equal(await tax.rewardVault(),nextAddress);
+  const before=await provider.getBalance(nextAddress);
+  await(await tax.forwardAllToVault()).wait();
+  assert.equal(await provider.getBalance(nextAddress),before+400n);
+  assert.equal(await vault.totalReserved(),500n);
+  assert.equal(await provider.getBalance(vaddr),600n);
+  await(await tax.depositTax({value:300n})).wait();
+  await(await tax.withdrawBNB(userAddress,100n)).wait();
+  assert.equal(await provider.getBalance(address),200n);
+  await(await tax.transferOwnership(nextAddress)).wait();
+  assert.equal(await tax.owner(),adminAddress);
+  await assert.rejects(tax.connect(user).acceptOwnership());
+  await(await tax.connect(next).acceptOwnership()).wait();
+  await assert.rejects(tax.withdrawAllBNB(userAddress));
+  await(await tax.connect(next).withdrawAllBNB(userAddress)).wait();
+  assert.equal(await provider.getBalance(address),0n);
+  await assert.rejects(tax.connect(next).renounceOwnership());
+  await(await vault.connect(user).claim(id)).wait();
+  assert.equal(await vault.totalReserved(),0n);
+ }finally{await rpc.disconnect();}
+});

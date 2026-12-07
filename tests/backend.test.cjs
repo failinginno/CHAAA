@@ -42,30 +42,37 @@ test('HTTP API signs in, verifies token debit, reserves, reveals, and denies una
  const pack=await call('/api/orders/'+order.id+'/submit',{tx:hash});assert.equal(pack.status,'ready');const card=await call('/api/orders/'+order.id+'/reveal',{cardId:pack.cards[0].id});assert.equal((await vault.rewards(card.id)).amount,BigInt(card.amount));
  await new Promise(r=>api.close(r));api=null;
 });
-test('fusion verifies claimed rewards, isolates owners, persists one result and never pays new BNB',async()=>{
+test('unclaimed-only fusion requires beneficiary forfeiture, rejects claimed/mixed cards and persists one result',async()=>{
  const o=await service.create(user.address,5);await service.submit(user.address,o.id,await payment(5));
  const row=service.db.prepare('SELECT cards FROM orders WHERE id=?').get(o.id),cards=JSON.parse(row.cards).map(c=>({...c,tier:0,revealed:true}));
  service.db.prepare('UPDATE orders SET cards=? WHERE id=?').run(JSON.stringify(cards),o.id);const ids=cards.map(c=>c.id);
- await assert.rejects(service.fusion.fuse(user.address,ids,'1'.repeat(32)),/not claimed/);
- await assert.rejects(service.fusion.fuse(other.address,ids,'1'.repeat(32)),/unavailable/);
- for(const c of cards)await(await vault.connect(user).claim(c.id)).wait();
- const reserved=await vault.totalReserved(),balance=await provider.getBalance(await vault.getAddress());service.fusion.rng=()=>1;
- const [a,b]=await Promise.all([service.fusion.fuse(user.address,ids,'2'.repeat(32)),service.fusion.fuse(user.address,ids,'2'.repeat(32))]);
- assert.deepEqual(a,b);assert.equal(a.success,true);assert.equal(a.card.tier,1);assert.equal(a.card.amount,'0');
- assert.equal(await vault.totalReserved(),reserved);assert.equal(await provider.getBalance(await vault.getAddress()),balance);
- await assert.rejects(service.fusion.fuse(user.address,ids,'3'.repeat(32)),/unavailable/);
- const synthetic=Array.from({length:5},(_,i)=>'fusion:fixture-'+i);
- for(const id of synthetic)service.db.prepare('INSERT INTO fusion_materials(id,address,tier,artIndex,origin) VALUES(?,?,?,?,?)').run(id,user.address,1,39,'fusion');
- service.fusion.rng=()=>0;const failed=await service.fusion.fuse(user.address,synthetic,'4'.repeat(32));assert.equal(failed.success,false);assert.equal(failed.card,null);
- assert.deepEqual(await service.fusion.fuse(user.address,synthetic,'4'.repeat(32)),failed);
- const inventory=await service.fusion.inventory(user.address);assert.ok(inventory.cards.some(c=>c.id===a.card.id));assert.ok(synthetic.every(id=>inventory.spent.includes(id)));assert.equal(inventory.history.length,2);
- const next=Array.from({length:5},(_,i)=>'fusion:upgrade-'+i);for(const id of next)service.db.prepare('INSERT INTO fusion_materials(id,address,tier,artIndex,origin) VALUES(?,?,?,?,?)').run(id,user.address,1,39,'fusion');
- service.fusion.rng=()=>1;assert.equal((await service.fusion.fuse(user.address,next,'5'.repeat(32))).card.tier,2);
- const gold=Array.from({length:5},(_,i)=>'fusion:gold-'+i);for(const id of gold)service.db.prepare('INSERT INTO fusion_materials(id,address,tier,artIndex,origin) VALUES(?,?,?,?,?)').run(id,user.address,4,75,'fusion');
- await assert.rejects(service.fusion.fuse(user.address,gold,'6'.repeat(32)),/below Legendary/);
- service.fusion.rng=require('node:crypto').randomInt;
- service.close();service=new DrawService(options);await service.initialize();
- const restored=await service.fusion.inventory(user.address);assert.equal(restored.history.length,3);assert.ok(ids.every(id=>restored.spent.includes(id)));
+ await assert.rejects(service.fusion.prepare(other.address,ids,'1'.repeat(32)),/unavailable/);
+ const mixed=cards.map((c,i)=>({...c,tier:i===0?1:0}));service.db.prepare('UPDATE orders SET cards=? WHERE id=?').run(JSON.stringify(mixed),o.id);
+ await assert.rejects(service.fusion.prepare(user.address,ids,'1'.repeat(32)),/same grade/);
+ service.db.prepare('DELETE FROM fusion_materials WHERE address=?').run(user.address);service.db.prepare('UPDATE orders SET cards=? WHERE id=?').run(JSON.stringify(cards),o.id);
+ const quote=await service.fusion.prepare(user.address,ids,'2'.repeat(32));assert.deepEqual(quote.drawIds,ids);
+ await assert.rejects(service.fusion.fuse(user.address,ids,'2'.repeat(32)),/wallet/);
+ await assert.rejects(vault.connect(other).forfeitForFusion(ids));
+ const reserved=await vault.totalReserved(),balance=await provider.getBalance(await vault.getAddress());
+ const tx=await vault.connect(user).forfeitForFusion(ids);await tx.wait();
+ assert.equal(await vault.totalReserved(),reserved-cards.reduce((n,c)=>n+BigInt(c.amount),0n));
+ await assert.rejects(vault.connect(user).claim(ids[0]));await assert.rejects(vault.connect(user).forfeitForFusion(ids));
+ service.fusion.rng=()=>1;const [a,b]=await Promise.all([service.fusion.fuse(user.address,ids,'2'.repeat(32),tx.hash),service.fusion.fuse(user.address,ids,'2'.repeat(32),tx.hash)]);
+ assert.deepEqual(a,b);assert.equal(a.success,true);assert.equal(a.card.tier,1);assert.equal(a.card.amount,'0');assert.equal(await provider.getBalance(await vault.getAddress()),balance);
+ await assert.rejects(service.fusion.fuse(user.address,ids,'3'.repeat(32),tx.hash),/unavailable/);
+ const synthetic=Array.from({length:5},(_,i)=>'fusion:fixture-'+i);for(const id of synthetic)service.db.prepare('INSERT INTO fusion_materials(id,address,tier,artIndex,origin) VALUES(?,?,?,?,?)').run(id,user.address,1,4,'fusion');
+ service.fusion.rng=()=>0;const failed=await service.fusion.fuse(user.address,synthetic,'4'.repeat(32));assert.equal(failed.success,false);assert.equal(failed.card,null);assert.deepEqual(await service.fusion.fuse(user.address,synthetic,'4'.repeat(32)),failed);
+ const inventory=await service.fusion.inventory(user.address);assert.ok(inventory.cards.some(c=>c.id===a.card.id));assert.ok(synthetic.every(id=>inventory.spent.includes(id)));
+ const gold=Array.from({length:5},(_,i)=>'fusion:gold-'+i);for(const id of gold)service.db.prepare('INSERT INTO fusion_materials(id,address,tier,artIndex,origin) VALUES(?,?,?,?,?)').run(id,user.address,4,11,'fusion');await assert.rejects(service.fusion.fuse(user.address,gold,'6'.repeat(32)),/below Legendary/);
+ const claimOrder=await service.create(user.address,5);await service.submit(user.address,claimOrder.id,await payment(5));const claimCards=JSON.parse(service.db.prepare('SELECT cards FROM orders WHERE id=?').get(claimOrder.id).cards).map(c=>({...c,tier:0,revealed:true}));service.db.prepare('UPDATE orders SET cards=? WHERE id=?').run(JSON.stringify(claimCards),claimOrder.id);
+ await service.fusion.inventory(user.address);await(await vault.connect(user).claim(claimCards[0].id)).wait();
+ await assert.rejects(service.fusion.prepare(user.address,claimCards.map(c=>c.id),'7'.repeat(32)),/unclaimed/);
+ service.fusion.rng=require('node:crypto').randomInt;service.close();service=new DrawService(options);await service.initialize();const restored=await service.fusion.inventory(user.address);assert.equal(restored.history.length,2);assert.ok(ids.every(id=>restored.spent.includes(id)));
+});
+test('batch native rewards pay once and a bad member rolls back the entire batch',async()=>{
+ const o=await service.create(user.address,5);await service.submit(user.address,o.id,await payment(5));const ids=service.get(user.address,o.id).cards.map(c=>c.id),before=await vault.totalReserved();
+ await assert.rejects(vault.connect(other).claimMany(ids));await assert.rejects(vault.connect(user).claimMany([ids[0],ids[0]]));assert.equal((await vault.rewards(ids[0])).claimed,false);assert.equal(await vault.totalReserved(),before);
+ await(await vault.connect(user).claimMany(ids)).wait();for(const id of ids)assert.equal((await vault.rewards(id)).claimed,true);await assert.rejects(vault.connect(user).claimMany(ids));await assert.rejects(vault.connect(user).forfeitForFusion([ids[0]]));
 });
 
 test('funding issues fractional credits from historical holdings once, and coupon draws debit once without tokens',async()=>{
@@ -132,6 +139,14 @@ test('prelaunch checks validate the issuer and vault before the token exists wit
 });
 
 test('unconfigured API cannot accept payment',async()=>{api=await apiServer(null,{origin:'http://localhost',port:0});const base='http://127.0.0.1:'+api.address().port;assert.equal((await(await fetch(base+'/api/config')).json()).enabled,false);assert.equal((await fetch(base+'/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})).status,503);});
+
+test('mainnet preflight rejects wrong runtime and exposes pending issuer without activating draws',async()=>{
+ const env={PORT:'0',DRAW_ORIGIN:'https://astrava.example',DRAW_RPC_URL:'http://127.0.0.1:'+rpc.address().port,DRAW_CHAIN_ID:'1337',DRAW_TOKEN_ADDRESS:other.address,DRAW_VAULT_ADDRESS:await vault.getAddress(),DRAW_PAYMENT_RECIPIENT:other.address,DRAW_ISSUER_KEY:user.privateKey,DRAW_LIVE_ENABLED:'false',DRAW_REWARD_POLICY_APPROVED:'false',DRAW_CONFIRMATIONS:'1',DRAW_START_BLOCK:'0'};
+ const wait=async(app,reason)=>{const base='http://127.0.0.1:'+app.server.address().port;let h;for(let i=0;i<60;i++){h=await(await fetch(base+'/healthz')).json();if(h.reason===reason)return h;await new Promise(r=>setTimeout(r,50));}assert.fail('Expected '+reason+', got '+h?.reason);};
+ const wrong=await require('../backend/start.cjs').start({...env,DRAW_VAULT_RUNTIME_HASH:ethers.ZeroHash});try{const h=await wait(wrong,'vaultCodeMismatch');assert.equal(h.ready,false);assert.equal(h.paidLaunchRequested,false);}finally{await wrong.close();}
+ await(await vault.scheduleIssuerChange(user.address)).wait();
+ const pending=await require('../backend/start.cjs').start(env);try{const h=await wait(pending,'issuerChangePending');assert.equal(h.readiness.issuerChangePending,true);assert.ok(h.readiness.issuerChangeAt>0);assert.equal(h.readiness.vaultVerified,true);assert.equal(h.readiness.tokenDeployed,false);assert.equal(h.ready,false);const c=await(await fetch('http://127.0.0.1:'+pending.server.address().port+'/api/config')).json();assert.equal(c.enabled,false);assert.equal(JSON.stringify(c).includes(user.privateKey),false);}finally{await pending.close();await(await vault.cancelIssuerChange()).wait();}
+});
 
 
 test('ranked allocation guarantees top ten, excludes contracts, locks snapshots and accumulates partial funding',async()=>{

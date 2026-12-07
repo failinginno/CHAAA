@@ -100,21 +100,9 @@ const FOIL_VARIANTS = [
   { key: 'prism', label: '棱镜星尘' },
 ];
 
-function loadBinderState() {
-  try {
-    const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-    if (raw && typeof raw === 'object' && raw.owned) {
-      return {
-        packsOpened: Number(raw.packsOpened) || 0,
-        pitySinceUltra: Number(raw.pitySinceUltra) || 0,
-        owned: raw.owned,
-        instances: raw.instances || [],
-      };
-    }
-  } catch {}
-  return { packsOpened: 0, pitySinceUltra: 0, owned: {}, instances: [] };
-}
-
+function loadBinderState(){return {packsOpened:0,pitySinceUltra:0,owned:{},instances:[]};}
+let realCollectionCount=null;
+window.addEventListener('moonbop:inventory',e=>{realCollectionCount=e.detail.count;updateHud();});
 let binderState = loadBinderState();
 let luckArmed = false;
 let currentPackRoll = null; // { entries: [{ def, foilVariant }], isGodPack, maxRank, topRarity }
@@ -122,11 +110,7 @@ let bannerHideTimer = null;
 let peekAuraTimer = null;
 let shakeButtonTimer = null;
 
-function saveBinderState() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(binderState));
-  } catch {}
-}
+function saveBinderState() {}
 
 function recordCardUnlock(def, foilVariant, instanceId) {
   if(instanceId && binderState.instances.includes(instanceId)) return false;
@@ -145,8 +129,8 @@ function recordCardUnlock(def, foilVariant, instanceId) {
 }
 
 function updateHud() {
-  const unlockedCount = Object.keys(binderState.owned).length;
-  binderCountEl.textContent = `${unlockedCount} / ${CARD_POOL.length}`;
+  const unlockedCount=realCollectionCount||0;
+  binderCountEl.textContent=realCollectionCount===null?'—':`${realCollectionCount} / ${CARD_POOL.length}`;
   binderBtn.style.setProperty('--binder-pct', `${Math.round((unlockedCount / CARD_POOL.length) * 100)}%`);
 
   pityTextEl.textContent = '独立概率 · 无保底';
@@ -184,7 +168,7 @@ function rollRarityByWeights(weights) {
 }
 
 function generatePackRoll() {
-  return {entries: [CARD_POOL[0],CARD_POOL[4],CARD_POOL[7],CARD_POOL[9],CARD_POOL[11]].map(def=>({def,foilVariant:null})), isGodPack:false,maxRank:1,topRarity:'common',authorized:false};
+  return {entries:[],isGodPack:false,maxRank:0,topRarity:'common',authorized:false};
 }
 
 /* ---------- 角色表情矢量生成 ---------- */
@@ -945,6 +929,7 @@ const PEEK_RARITY_NAMES = {
 };
 
 function shakePackPeek() {
+  if (!currentPackRoll?.authorized) {window.dispatchEvent(new CustomEvent('moonbop:need-draw'));return;}
   if (document.body.dataset.view && document.body.dataset.view !== 'draw') return;
   if ((stageState !== 'idle' && stageState !== 'enter') || tearState.p.to > 0.05 || !currentPackRoll) return;
   if (clockSec - lastShakeAtSec < 0.32) return;
@@ -1023,7 +1008,7 @@ function buildCardBackMarkup() {
     `</svg>` +
     `<div class="card-back-crest"><img class="card-back-logo" src="assets/brand/logo-mark.svg" alt=""></div>` +
     `<span class="card-back-top">STELLAR ARCHIVE · S01</span>` +
-    `<span class="card-back-sub">ASTRAVA · OFFICIAL COLLECTION</span>` +
+    `<span class="card-back-sub">4RELIC · OFFICIAL COLLECTION</span>` +
     `</div>`
   );
 }
@@ -1032,7 +1017,7 @@ function buildCardMarkup(cardDef, { foilVariant = null, showNew = false } = {}) 
   const edges = '<i class="card-edge"></i><i class="card-edge"></i><i class="card-edge"></i>';
   const back = buildCardBackMarkup();
   const stampHtml = foilVariant ? `<span class="foil-stamp">${foilVariant.label}</span>` : '';
-  const gradeHtml = `<span class="grade-emblem">${cardDef.rarityMark} ${cardDef.rarityLabel}</span><i class="grade-sparkles" aria-hidden="true"></i>`;
+  const gradeHtml = `<span class="grade-emblem">${cardDef.rarityMark} ${cardDef.rarityLabel}</span><i class="grade-sparkles" aria-hidden="true"></i><i class="reveal-sweep" aria-hidden="true"></i>`;
   const newHtml = showNew ? `<span class="new-badge">NEW</span>` : `<span class="new-badge" hidden>NEW</span>`;
 
   if (cardDef.fullArtImage) {
@@ -1153,29 +1138,39 @@ function flipCard(cardObj, { silentBanner = false } = {}) {
     `${def.name}，${def.rarityLabel}${foilVariant ? ' · ' + foilVariant.label : ''}，编号 ${def.serial}。点击可放大检视。`
   );
 
-  cardObj.flip.configure(rank >= 4 ? 0.58 : 0.44, 0.25);
-  cardObj.flip.to = 0;
-
-  if (!prefersReducedMotion) {
-    cardObj.pose.z.v += rank >= 4 ? 540 : 280;
-    cardObj.pose.y.v -= rank >= 4 ? 250 : 135;
-  } else {
-    cardObj.flip.x = 0;
+  cardObj.silentRevealBanner = silentBanner;
+  if (prefersReducedMotion) {
+    cardObj.flip.x = cardObj.flip.to = 0;
+    cardObj.frontShown = true;
     cardObj.el.classList.add('front-visible');
-  }
-
-  sound.call('cardFlip', def.rarity, cardObj.slot);
-  spawnFlipBurst(cardObj);
-  triggerStageImpact(def.rarity);
-
-  if (!silentBanner && rank >= 4) {
-    pullBanner.dataset.rarity = def.rarity;
-    showPullBanner(def.rarity === 'secret' ? 'LEGENDARY · GOLDEN CROWN' : 'EPIC · VIOLET ORBIT',
-      `${def.rarity === 'secret' ? '✦ 传说降临 · 鎏金星冕' : '✦ 史诗觉醒 · 紫曜星环'} · ${def.name}`,
-      def.rarity === 'secret' ? 4800 : 3600);
+    celebrateCardReveal(cardObj);
+  } else {
+    const profiles=[null,{charge:.08,turn:.42,total:.9},{charge:.16,turn:.48,total:1.1},{charge:.24,turn:.54,total:1.35},{charge:.42,turn:.64,total:1.75},{charge:.62,turn:.76,total:2.2}];
+    cardObj.revealMotion={...profiles[rank],start:clockSec,turning:false,rank};
+    cardObj.flip.x=cardObj.flip.to=180;cardObj.flip.v=0;
+    cardObj.el.classList.add('is-revealing','reveal-charging');
+    cardObj.el.style.setProperty('--reveal-duration',profiles[rank].total+'s');
+    if(rank>=3)sound.call('cardTease',def.rarity,cardObj.slot);
+    window.dispatchEvent(new CustomEvent('moonbop:motion',{detail:{busy:true}}));
   }
 
   updateDockButtons();
+}
+
+function celebrateCardReveal(cardObj){
+  if(cardObj.revealCelebrated)return;
+  cardObj.revealCelebrated=true;
+  const {def}=cardObj,rank=RARITY_META[def.rarity].rank;
+  cardObj.el.classList.remove('reveal-charging');
+  cardObj.el.classList.add('reveal-unveiled');
+  sound.call('cardFlip',def.rarity,cardObj.slot);
+  spawnFlipBurst(cardObj);triggerStageImpact(def.rarity);
+  if(!cardObj.silentRevealBanner&&rank>=4){
+    pullBanner.dataset.rarity=def.rarity;
+    showPullBanner(def.rarity==='secret'?'LEGENDARY · GOLDEN CROWN':'EPIC · VIOLET ORBIT',
+      `${def.rarity==='secret'?'✦ 传说降临 · 鎏金星冕':'✦ 史诗觉醒 · 紫曜星环'} · ${def.name}`,
+      def.rarity==='secret'?4800:3600);
+  }
 }
 
 function spawnPackCards() {
@@ -1252,7 +1247,7 @@ function spawnPackCards() {
         flipCard(cardObj);
         return;
       }
-      if (clockSec - cardObj.flippedAt < 0.24) return;
+      if (cardObj.revealMotion || clockSec - cardObj.flippedAt < 0.24) return;
       sound.call('click');
       zoomedCard = zoomedCard === cardObj ? null : cardObj;
     });
@@ -1526,6 +1521,7 @@ function syncPackGodVisual() {
 
 /* ---------- 新卡包入场与撕包事件 ---------- */
 function enterFreshPack(suppliedRoll = null) {
+  window.dispatchEvent(new CustomEvent('moonbop:motion',{detail:{busy:false}}));
   stageState = 'enter';
   zoomedCard = null;
   dismissShowcaseCard();
@@ -1713,10 +1709,13 @@ flipAllBtn.addEventListener('click', (e) => {
   const pending = cards
     .filter((c) => !c.revealed)
     .sort((a, b) => RARITY_META[a.def.rarity].rank - RARITY_META[b.def.rarity].rank);
-  pending.forEach((c, idx) => {
+  let revealDelay=0;
+  pending.forEach((c) => {
     setTimeout(() => {
       if (cards.includes(c) && !c.revealed) flipCard(c);
-    }, idx * 145);
+    }, revealDelay);
+    const rank=RARITY_META[c.def.rarity].rank;
+    revealDelay+=prefersReducedMotion?0:rank===5?2200:rank===4?1750:rank===3?650:420;
   });
 });
 
@@ -2158,9 +2157,20 @@ function tick(nowMs) {
     }
 
     // 翻面跨过 90 度瞬间弹出 3D 角色立绘
-    if (!c.frontShown && c.flip.x < 90) {
+    if(c.revealMotion){
+      const m=c.revealMotion,age=clockSec-m.start;
+      if(age>=m.charge&&!m.turning){m.turning=true;c.flip.configure(m.turn,.17);c.flip.to=0;c.el.classList.remove('reveal-charging');}
+      if(age>=m.total){
+        c.flip.x=c.flip.to=0;c.flip.v=0;c.revealMotion=null;
+        c.el.classList.remove('is-revealing','reveal-charging');
+        if(!c.revealCelebrated)celebrateCardReveal(c);
+        window.dispatchEvent(new CustomEvent('moonbop:motion',{detail:{busy:cards.some(card=>!!card.revealMotion)}}));
+      }
+    }
+    if (!c.frontShown && c.revealed && c.flip.x < 90) {
       c.frontShown = true;
       c.el.classList.add('front-visible');
+      celebrateCardReveal(c);
     }
 
     if (c.phase === 'fanned') {
@@ -2233,15 +2243,19 @@ function tick(nowMs) {
     const rx = isFree ? p.rx.x - clamp(p.y.v * 0.006, -8, 8) : packPose.rx.x;
     const tiltRy = isFree ? p.ry.x + clamp(p.x.v * 0.008, -12, 12) : packPose.ry.x;
     const totalRy = tiltRy + c.flip.x;
-
+    const m=c.revealMotion;
+    const progress=m?clamp((clockSec-m.start)/m.total,0,1):0;
+    const lift=m?Math.sin(Math.PI*progress):0;
+    const depth=m?(m.rank>=4?110:55)*lift:0;
+    const arc=m?Math.sin(Math.PI*progress)*(-8+(m.rank>=4?-5:0)):0;
     c.el.style.transform =
-      `translate3d(${p.x.x}px, ${p.y.x}px, ${p.z.x}px) ` +
-      `rotateZ(${p.rz.x}deg) rotateX(${rx}deg) rotateY(${totalRy}deg) scale(${p.s.x})`;
+      `translate3d(${p.x.x}px, ${p.y.x-lift*24}px, ${p.z.x+depth}px) ` +
+      `rotateZ(${p.rz.x+arc*.35}deg) rotateX(${rx+arc}deg) rotateY(${totalRy}deg) scale(${p.s.x*(1+lift*.035)})`;
 
     if (isFree) {
       c.elevated = zoomedCard === c || (!zoomedCard && (c.hovered || (c.elevated && p.z.x > c.fan.z + 30)));
     }
-    c.el.style.zIndex = String(zoomedCard === c ? 20 : c.elevated ? 10 : c.phase === 'orbit' || isPortraitLayout ? c.depthRank : cards.length - c.idx);
+    c.el.style.zIndex = String(c.revealMotion ? 30 : zoomedCard === c ? 20 : c.elevated ? 10 : c.phase === 'orbit' || isPortraitLayout ? c.depthRank : cards.length - c.idx);
 
     if (c.phase === 'fanned' && c.frontShown) {
       const nx = clamp(tiltRy / 24, -1, 1);

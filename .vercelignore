@@ -1,0 +1,16 @@
+node_modules
+.git
+.env
+.env.*
+**/.env
+**/.env.*
+secrets
+**/secrets
+backend/data*
+backend/backups*/
+**/*.sqlite*
+**/*.db*
+**/*.enc
+**/*.partial
+*.zip
+*.log

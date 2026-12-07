@@ -18,8 +18,16 @@ project.yaml
 .env.*
 !.env.example
 backend/data/
+backend/data-*/
 *.sqlite
 *.sqlite-*
 *.db
 *.db-*
 
+
+# Operator secrets and encrypted financial backups
+secrets/
+**/secrets/
+*.enc
+*.partial
+backend/backups*/

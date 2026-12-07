@@ -1,0 +1,907 @@
+{
+  "contractName": "TaxTreasury",
+  "compiler": "0.8.30+commit.73712a01.Emscripten.clang",
+  "evmVersion": "paris",
+  "abi": [
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "managementWallet",
+          "type": "address"
+        },
+        {
+          "internalType": "address payable",
+          "name": "initialRewardVault",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "nonpayable",
+      "type": "constructor"
+    },
+    {
+      "inputs": [],
+      "name": "InvalidAddress",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "InvalidAmount",
+      "type": "error"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "owner",
+          "type": "address"
+        }
+      ],
+      "name": "OwnableInvalidOwner",
+      "type": "error"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "account",
+          "type": "address"
+        }
+      ],
+      "name": "OwnableUnauthorizedAccount",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "ReentrancyGuardReentrantCall",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "RenounceDisabled",
+      "type": "error"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "token",
+          "type": "address"
+        }
+      ],
+      "name": "SafeERC20FailedOperation",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "TransferFailed",
+      "type": "error"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "recipient",
+          "type": "address"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "amount",
+          "type": "uint256"
+        },
+        {
+          "indexed": false,
+          "internalType": "bool",
+          "name": "toRewardVault",
+          "type": "bool"
+        }
+      ],
+      "name": "BNBTransferred",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "previousOwner",
+          "type": "address"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "newOwner",
+          "type": "address"
+        }
+      ],
+      "name": "OwnershipTransferStarted",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "previousOwner",
+          "type": "address"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "newOwner",
+          "type": "address"
+        }
+      ],
+      "name": "OwnershipTransferred",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "previousVault",
+          "type": "address"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "nextVault",
+          "type": "address"
+        }
+      ],
+      "name": "RewardVaultChanged",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "sender",
+          "type": "address"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "amount",
+          "type": "uint256"
+        }
+      ],
+      "name": "TaxReceived",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "token",
+          "type": "address"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "recipient",
+          "type": "address"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "amount",
+          "type": "uint256"
+        }
+      ],
+      "name": "TokenTransferred",
+      "type": "event"
+    },
+    {
+      "inputs": [],
+      "name": "acceptOwnership",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "depositTax",
+      "outputs": [],
+      "stateMutability": "payable",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "forwardAllToVault",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "amount",
+          "type": "uint256"
+        }
+      ],
+      "name": "forwardToVault",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "owner",
+      "outputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "pendingOwner",
+      "outputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "renounceOwnership",
+      "outputs": [],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "rewardVault",
+      "outputs": [
+        {
+          "internalType": "address payable",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address payable",
+          "name": "nextVault",
+          "type": "address"
+        }
+      ],
+      "name": "setRewardVault",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "newOwner",
+          "type": "address"
+        }
+      ],
+      "name": "transferOwnership",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address payable",
+          "name": "recipient",
+          "type": "address"
+        }
+      ],
+      "name": "withdrawAllBNB",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address payable",
+          "name": "recipient",
+          "type": "address"
+        },
+        {
+          "internalType": "uint256",
+          "name": "amount",
+          "type": "uint256"
+        }
+      ],
+      "name": "withdrawBNB",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "contract IERC20",
+          "name": "token",
+          "type": "address"
+        },
+        {
+          "internalType": "address",
+          "name": "recipient",
+          "type": "address"
+        },
+        {
+          "internalType": "uint256",
+          "name": "amount",
+          "type": "uint256"
+        }
+      ],
+      "name": "withdrawToken",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "stateMutability": "payable",
+      "type": "receive"
+    }
+  ],
+  "bytecode": "0x608060405234801561001057600080fd5b50604051610b03380380610b0383398101604081905261002f91610183565b816001600160a01b03811661005e57604051631e4fbdf760e01b81526000600482015260240160405180910390fd5b610067816100c6565b506001600255610076816100e2565b600380546001600160a01b0319166001600160a01b0383169081179091556040516000907f26a03161e89aad88bef359e6d885ef9f6414ea018741e50be1a2bee86cee92e4908290a350506101bd565b600180546001600160a01b03191690556100df8161011e565b50565b6001600160a01b038116158061010057506001600160a01b03811630145b156100df5760405163e6c4247b60e01b815260040160405180910390fd5b600080546001600160a01b038381166001600160a01b0319831681178455604051919092169283917f8be0079c531659141344cd1fd0a4f28419497f9722a3daafe3b4186f6b6457e09190a35050565b6001600160a01b03811681146100df57600080fd5b6000806040838503121561019657600080fd5b82516101a18161016e565b60208401519092506101b28161016e565b809150509250929050565b610937806101cc6000396000f3fe6080604052600436106100c65760003560e01c806379ba50971161007f578063a97af1f211610059578063a97af1f214610222578063e30c397814610242578063f2fde38b14610260578063f765fd8f1461028057600080fd5b806379ba5097146101cf5780638125dd10146101e45780638da5cb5b1461020457600080fd5b806301e3366714610107578063146a81291461012957806319bf592214610149578063322f97cd146101695780633a2c67771461017e578063715018a6146101ba57600080fd5b366101025760405134815233907fe265af9adaf0078f620cd8cc62ece61da41cac27fb4cfb8ce3ec11dfdb49f3c79060200160405180910390a2005b600080fd5b34801561011357600080fd5b50610127610122366004610857565b610288565b005b34801561013557600080fd5b50610127610144366004610898565b61035d565b34801561015557600080fd5b506101276101643660046108b1565b610392565b34801561017557600080fd5b506101276103ae565b34801561018a57600080fd5b5060035461019e906001600160a01b031681565b6040516001600160a01b03909116815260200160405180910390f35b3480156101c657600080fd5b506101276103e2565b3480156101db57600080fd5b50610127610403565b3480156101f057600080fd5b506101276101ff3660046108b1565b610449565b34801561021057600080fd5b506000546001600160a01b031661019e565b34801561022e57600080fd5b5061012761023d3660046108d5565b6104bb565b34801561024e57600080fd5b506001546001600160a01b031661019e565b34801561026c57600080fd5b5061012761027b3660046108b1565b6104e5565b610127610556565b61029061058d565b6102986105ba565b6102a1826105e2565b826001600160a01b03163b6000036102cc5760405163e6c4247b60e01b815260040160405180910390fd5b806000036102ed5760405163162908e360e11b815260040160405180910390fd5b6103016001600160a01b038416838361061e565b816001600160a01b0316836001600160a01b03167f9c8515990fd8c61431c4ac8db9b81475f90c292a1dda77731e56c22e64fc76438360405161034691815260200190565b60405180910390a36103586001600255565b505050565b61036561058d565b61036d6105ba565b600354610385906001600160a01b0316826001610670565b61038f6001600255565b50565b61039a61058d565b6103a26105ba565b61038581476000610670565b6103b661058d565b6103be6105ba565b6003546103d6906001600160a01b0316476001610670565b6103e06001600255565b565b6103ea61058d565b604051638905116560e01b815260040160405180910390fd5b60015433906001600160a01b031681146104405760405163118cdaa760e01b81526001600160a01b03821660048201526024015b60405180910390fd5b61038f81610762565b61045161058d565b6104596105ba565b610462816105e2565b600380546001600160a01b038381166001600160a01b0319831681179093556040519116919082907f26a03161e89aad88bef359e6d885ef9f6414ea018741e50be1a2bee86cee92e490600090a35061038f6001600255565b6104c361058d565b6104cb6105ba565b6104d782826000610670565b6104e16001600255565b5050565b6104ed61058d565b600180546001600160a01b0383166001600160a01b0319909116811790915561051e6000546001600160a01b031690565b6001600160a01b03167f38d16b8cac22d99fc7c124b9cd0de2d3fa1faef420bfe791d8c362d765e2270060405160405180910390a350565b60405134815233907fe265af9adaf0078f620cd8cc62ece61da41cac27fb4cfb8ce3ec11dfdb49f3c79060200160405180910390a2565b6000546001600160a01b031633146103e05760405163118cdaa760e01b8152336004820152602401610437565b60028054036105dc57604051633ee5aeb560e01b815260040160405180910390fd5b60028055565b6001600160a01b038116158061060057506001600160a01b03811630145b1561038f5760405163e6c4247b60e01b815260040160405180910390fd5b604080516001600160a01b038416602482015260448082018490528251808303909101815260649091019091526020810180516001600160e01b031663a9059cbb60e01b17905261035890849061077b565b610679836105e2565b81158061068557504782115b156106a35760405163162908e360e11b815260040160405180910390fd5b6000836001600160a01b03168360405160006040518083038185875af1925050503d80600081146106f0576040519150601f19603f3d011682016040523d82523d6000602084013e6106f5565b606091505b5050905080610717576040516312171d8360e31b815260040160405180910390fd5b6040805184815283151560208201526001600160a01b038616917f655e87bb4aa2c9920edb3ff82e39e762326dd1b2f579d78f5ddb3b4360f328f0910160405180910390a250505050565b600180546001600160a01b031916905561038f816107f2565b600080602060008451602086016000885af18061079e576040513d6000823e3d81fd5b50506000513d915081156107b65780600114156107c3565b6001600160a01b0384163b155b156107ec57604051635274afe760e01b81526001600160a01b0385166004820152602401610437565b50505050565b600080546001600160a01b038381166001600160a01b0319831681178455604051919092169283917f8be0079c531659141344cd1fd0a4f28419497f9722a3daafe3b4186f6b6457e09190a35050565b6001600160a01b038116811461038f57600080fd5b60008060006060848603121561086c57600080fd5b833561087781610842565b9250602084013561088781610842565b929592945050506040919091013590565b6000602082840312156108aa57600080fd5b5035919050565b6000602082840312156108c357600080fd5b81356108ce81610842565b9392505050565b600080604083850312156108e857600080fd5b82356108f381610842565b94602093909301359350505056fea264697066735822122011421ae6e9e7a84d21ab43e8a0301a206c0aaaddb0bc6c1cc23ad6d1e97b7ae364736f6c634300081e0033",
+  "deployedBytecode": "0x6080604052600436106100c65760003560e01c806379ba50971161007f578063a97af1f211610059578063a97af1f214610222578063e30c397814610242578063f2fde38b14610260578063f765fd8f1461028057600080fd5b806379ba5097146101cf5780638125dd10146101e45780638da5cb5b1461020457600080fd5b806301e3366714610107578063146a81291461012957806319bf592214610149578063322f97cd146101695780633a2c67771461017e578063715018a6146101ba57600080fd5b366101025760405134815233907fe265af9adaf0078f620cd8cc62ece61da41cac27fb4cfb8ce3ec11dfdb49f3c79060200160405180910390a2005b600080fd5b34801561011357600080fd5b50610127610122366004610857565b610288565b005b34801561013557600080fd5b50610127610144366004610898565b61035d565b34801561015557600080fd5b506101276101643660046108b1565b610392565b34801561017557600080fd5b506101276103ae565b34801561018a57600080fd5b5060035461019e906001600160a01b031681565b6040516001600160a01b03909116815260200160405180910390f35b3480156101c657600080fd5b506101276103e2565b3480156101db57600080fd5b50610127610403565b3480156101f057600080fd5b506101276101ff3660046108b1565b610449565b34801561021057600080fd5b506000546001600160a01b031661019e565b34801561022e57600080fd5b5061012761023d3660046108d5565b6104bb565b34801561024e57600080fd5b506001546001600160a01b031661019e565b34801561026c57600080fd5b5061012761027b3660046108b1565b6104e5565b610127610556565b61029061058d565b6102986105ba565b6102a1826105e2565b826001600160a01b03163b6000036102cc5760405163e6c4247b60e01b815260040160405180910390fd5b806000036102ed5760405163162908e360e11b815260040160405180910390fd5b6103016001600160a01b038416838361061e565b816001600160a01b0316836001600160a01b03167f9c8515990fd8c61431c4ac8db9b81475f90c292a1dda77731e56c22e64fc76438360405161034691815260200190565b60405180910390a36103586001600255565b505050565b61036561058d565b61036d6105ba565b600354610385906001600160a01b0316826001610670565b61038f6001600255565b50565b61039a61058d565b6103a26105ba565b61038581476000610670565b6103b661058d565b6103be6105ba565b6003546103d6906001600160a01b0316476001610670565b6103e06001600255565b565b6103ea61058d565b604051638905116560e01b815260040160405180910390fd5b60015433906001600160a01b031681146104405760405163118cdaa760e01b81526001600160a01b03821660048201526024015b60405180910390fd5b61038f81610762565b61045161058d565b6104596105ba565b610462816105e2565b600380546001600160a01b038381166001600160a01b0319831681179093556040519116919082907f26a03161e89aad88bef359e6d885ef9f6414ea018741e50be1a2bee86cee92e490600090a35061038f6001600255565b6104c361058d565b6104cb6105ba565b6104d782826000610670565b6104e16001600255565b5050565b6104ed61058d565b600180546001600160a01b0383166001600160a01b0319909116811790915561051e6000546001600160a01b031690565b6001600160a01b03167f38d16b8cac22d99fc7c124b9cd0de2d3fa1faef420bfe791d8c362d765e2270060405160405180910390a350565b60405134815233907fe265af9adaf0078f620cd8cc62ece61da41cac27fb4cfb8ce3ec11dfdb49f3c79060200160405180910390a2565b6000546001600160a01b031633146103e05760405163118cdaa760e01b8152336004820152602401610437565b60028054036105dc57604051633ee5aeb560e01b815260040160405180910390fd5b60028055565b6001600160a01b038116158061060057506001600160a01b03811630145b1561038f5760405163e6c4247b60e01b815260040160405180910390fd5b604080516001600160a01b038416602482015260448082018490528251808303909101815260649091019091526020810180516001600160e01b031663a9059cbb60e01b17905261035890849061077b565b610679836105e2565b81158061068557504782115b156106a35760405163162908e360e11b815260040160405180910390fd5b6000836001600160a01b03168360405160006040518083038185875af1925050503d80600081146106f0576040519150601f19603f3d011682016040523d82523d6000602084013e6106f5565b606091505b5050905080610717576040516312171d8360e31b815260040160405180910390fd5b6040805184815283151560208201526001600160a01b038616917f655e87bb4aa2c9920edb3ff82e39e762326dd1b2f579d78f5ddb3b4360f328f0910160405180910390a250505050565b600180546001600160a01b031916905561038f816107f2565b600080602060008451602086016000885af18061079e576040513d6000823e3d81fd5b50506000513d915081156107b65780600114156107c3565b6001600160a01b0384163b155b156107ec57604051635274afe760e01b81526001600160a01b0385166004820152602401610437565b50505050565b600080546001600160a01b038381166001600160a01b0319831681178455604051919092169283917f8be0079c531659141344cd1fd0a4f28419497f9722a3daafe3b4186f6b6457e09190a35050565b6001600160a01b038116811461038f57600080fd5b60008060006060848603121561086c57600080fd5b833561087781610842565b9250602084013561088781610842565b929592945050506040919091013590565b6000602082840312156108aa57600080fd5b5035919050565b6000602082840312156108c357600080fd5b81356108ce81610842565b9392505050565b600080604083850312156108e857600080fd5b82356108f381610842565b94602093909301359350505056fea264697066735822122011421ae6e9e7a84d21ab43e8a0301a206c0aaaddb0bc6c1cc23ad6d1e97b7ae364736f6c634300081e0033",
+  "metadata": {
+    "compiler": {
+      "version": "0.8.30+commit.73712a01"
+    },
+    "language": "Solidity",
+    "output": {
+      "abi": [
+        {
+          "inputs": [
+            {
+              "internalType": "address",
+              "name": "managementWallet",
+              "type": "address"
+            },
+            {
+              "internalType": "address payable",
+              "name": "initialRewardVault",
+              "type": "address"
+            }
+          ],
+          "stateMutability": "nonpayable",
+          "type": "constructor"
+        },
+        {
+          "inputs": [],
+          "name": "InvalidAddress",
+          "type": "error"
+        },
+        {
+          "inputs": [],
+          "name": "InvalidAmount",
+          "type": "error"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "address",
+              "name": "owner",
+              "type": "address"
+            }
+          ],
+          "name": "OwnableInvalidOwner",
+          "type": "error"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "address",
+              "name": "account",
+              "type": "address"
+            }
+          ],
+          "name": "OwnableUnauthorizedAccount",
+          "type": "error"
+        },
+        {
+          "inputs": [],
+          "name": "ReentrancyGuardReentrantCall",
+          "type": "error"
+        },
+        {
+          "inputs": [],
+          "name": "RenounceDisabled",
+          "type": "error"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "address",
+              "name": "token",
+              "type": "address"
+            }
+          ],
+          "name": "SafeERC20FailedOperation",
+          "type": "error"
+        },
+        {
+          "inputs": [],
+          "name": "TransferFailed",
+          "type": "error"
+        },
+        {
+          "anonymous": false,
+          "inputs": [
+            {
+              "indexed": true,
+              "internalType": "address",
+              "name": "recipient",
+              "type": "address"
+            },
+            {
+              "indexed": false,
+              "internalType": "uint256",
+              "name": "amount",
+              "type": "uint256"
+            },
+            {
+              "indexed": false,
+              "internalType": "bool",
+              "name": "toRewardVault",
+              "type": "bool"
+            }
+          ],
+          "name": "BNBTransferred",
+          "type": "event"
+        },
+        {
+          "anonymous": false,
+          "inputs": [
+            {
+              "indexed": true,
+              "internalType": "address",
+              "name": "previousOwner",
+              "type": "address"
+            },
+            {
+              "indexed": true,
+              "internalType": "address",
+              "name": "newOwner",
+              "type": "address"
+            }
+          ],
+          "name": "OwnershipTransferStarted",
+          "type": "event"
+        },
+        {
+          "anonymous": false,
+          "inputs": [
+            {
+              "indexed": true,
+              "internalType": "address",
+              "name": "previousOwner",
+              "type": "address"
+            },
+            {
+              "indexed": true,
+              "internalType": "address",
+              "name": "newOwner",
+              "type": "address"
+            }
+          ],
+          "name": "OwnershipTransferred",
+          "type": "event"
+        },
+        {
+          "anonymous": false,
+          "inputs": [
+            {
+              "indexed": true,
+              "internalType": "address",
+              "name": "previousVault",
+              "type": "address"
+            },
+            {
+              "indexed": true,
+              "internalType": "address",
+              "name": "nextVault",
+              "type": "address"
+            }
+          ],
+          "name": "RewardVaultChanged",
+          "type": "event"
+        },
+        {
+          "anonymous": false,
+          "inputs": [
+            {
+              "indexed": true,
+              "internalType": "address",
+              "name": "sender",
+              "type": "address"
+            },
+            {
+              "indexed": false,
+              "internalType": "uint256",
+              "name": "amount",
+              "type": "uint256"
+            }
+          ],
+          "name": "TaxReceived",
+          "type": "event"
+        },
+        {
+          "anonymous": false,
+          "inputs": [
+            {
+              "indexed": true,
+              "internalType": "address",
+              "name": "token",
+              "type": "address"
+            },
+            {
+              "indexed": true,
+              "internalType": "address",
+              "name": "recipient",
+              "type": "address"
+            },
+            {
+              "indexed": false,
+              "internalType": "uint256",
+              "name": "amount",
+              "type": "uint256"
+            }
+          ],
+          "name": "TokenTransferred",
+          "type": "event"
+        },
+        {
+          "inputs": [],
+          "name": "acceptOwnership",
+          "outputs": [],
+          "stateMutability": "nonpayable",
+          "type": "function"
+        },
+        {
+          "inputs": [],
+          "name": "depositTax",
+          "outputs": [],
+          "stateMutability": "payable",
+          "type": "function"
+        },
+        {
+          "inputs": [],
+          "name": "forwardAllToVault",
+          "outputs": [],
+          "stateMutability": "nonpayable",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "uint256",
+              "name": "amount",
+              "type": "uint256"
+            }
+          ],
+          "name": "forwardToVault",
+          "outputs": [],
+          "stateMutability": "nonpayable",
+          "type": "function"
+        },
+        {
+          "inputs": [],
+          "name": "owner",
+          "outputs": [
+            {
+              "internalType": "address",
+              "name": "",
+              "type": "address"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [],
+          "name": "pendingOwner",
+          "outputs": [
+            {
+              "internalType": "address",
+              "name": "",
+              "type": "address"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [],
+          "name": "renounceOwnership",
+          "outputs": [],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [],
+          "name": "rewardVault",
+          "outputs": [
+            {
+              "internalType": "address payable",
+              "name": "",
+              "type": "address"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "address payable",
+              "name": "nextVault",
+              "type": "address"
+            }
+          ],
+          "name": "setRewardVault",
+          "outputs": [],
+          "stateMutability": "nonpayable",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "address",
+              "name": "newOwner",
+              "type": "address"
+            }
+          ],
+          "name": "transferOwnership",
+          "outputs": [],
+          "stateMutability": "nonpayable",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "address payable",
+              "name": "recipient",
+              "type": "address"
+            }
+          ],
+          "name": "withdrawAllBNB",
+          "outputs": [],
+          "stateMutability": "nonpayable",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "address payable",
+              "name": "recipient",
+              "type": "address"
+            },
+            {
+              "internalType": "uint256",
+              "name": "amount",
+              "type": "uint256"
+            }
+          ],
+          "name": "withdrawBNB",
+          "outputs": [],
+          "stateMutability": "nonpayable",
+          "type": "function"
+        },
+        {
+          "inputs": [
+            {
+              "internalType": "contract IERC20",
+              "name": "token",
+              "type": "address"
+            },
+            {
+              "internalType": "address",
+              "name": "recipient",
+              "type": "address"
+            },
+            {
+              "internalType": "uint256",
+              "name": "amount",
+              "type": "uint256"
+            }
+          ],
+          "name": "withdrawToken",
+          "outputs": [],
+          "stateMutability": "nonpayable",
+          "type": "function"
+        },
+        {
+          "stateMutability": "payable",
+          "type": "receive"
+        }
+      ],
+      "devdoc": {
+        "details": "Owner can immediately redirect and withdraw all treasury assets. This is NOT a reward-liability vault. Never register user rewards against its balance.",
+        "errors": {
+          "OwnableInvalidOwner(address)": [
+            {
+              "details": "The owner is not a valid owner account. (eg. `address(0)`)"
+            }
+          ],
+          "OwnableUnauthorizedAccount(address)": [
+            {
+              "details": "The caller account is not authorized to perform an operation."
+            }
+          ],
+          "ReentrancyGuardReentrantCall()": [
+            {
+              "details": "Unauthorized reentrant call."
+            }
+          ],
+          "SafeERC20FailedOperation(address)": [
+            {
+              "details": "An operation with an ERC-20 token failed."
+            }
+          ]
+        },
+        "kind": "dev",
+        "methods": {
+          "acceptOwnership()": {
+            "details": "The new owner accepts the ownership transfer."
+          },
+          "owner()": {
+            "details": "Returns the address of the current owner."
+          },
+          "pendingOwner()": {
+            "details": "Returns the address of the pending owner."
+          },
+          "renounceOwnership()": {
+            "details": "Leaves the contract without owner. It will not be possible to call `onlyOwner` functions. Can only be called by the current owner. NOTE: Renouncing ownership will leave the contract without an owner, thereby disabling any functionality that is only available to the owner."
+          },
+          "transferOwnership(address)": {
+            "details": "Starts the ownership transfer of the contract to a new account. Replaces the pending transfer if there is one. Can only be called by the current owner. Setting `newOwner` to the zero address is allowed; this can be used to cancel an initiated ownership transfer."
+          }
+        },
+        "version": 1
+      },
+      "userdoc": {
+        "kind": "user",
+        "methods": {
+          "setRewardVault(address)": {
+            "notice": "Changes future forwarding only; does not move balances or old reward obligations."
+          }
+        },
+        "notice": "Receives already-collected taxes. It does not tax token trades or swap tokens.",
+        "version": 1
+      }
+    },
+    "settings": {
+      "compilationTarget": {
+        "contracts/TaxTreasury.sol": "TaxTreasury"
+      },
+      "evmVersion": "paris",
+      "libraries": {},
+      "metadata": {
+        "bytecodeHash": "ipfs"
+      },
+      "optimizer": {
+        "enabled": true,
+        "runs": 200
+      },
+      "remappings": []
+    },
+    "sources": {
+      "@openzeppelin/contracts/access/Ownable.sol": {
+        "keccak256": "0xff6d0bb2e285473e5311d9d3caacb525ae3538a80758c10649a4d61029b017bb",
+        "license": "MIT",
+        "urls": [
+          "bzz-raw://8ed324d3920bb545059d66ab97d43e43ee85fd3bd52e03e401f020afb0b120f6",
+          "dweb:/ipfs/QmfEckWLmZkDDcoWrkEvMWhms66xwTLff9DDhegYpvHo1a"
+        ]
+      },
+      "@openzeppelin/contracts/access/Ownable2Step.sol": {
+        "keccak256": "0xdcad8898fda432696597752e8ec361b87d85c82cb258115427af006dacf7128c",
+        "license": "MIT",
+        "urls": [
+          "bzz-raw://e2c9d517f0c136d54bd00cd57959d25681d4d6273f5bbbc263afe228303772f0",
+          "dweb:/ipfs/QmReNFjXBiufByiAAzfSQ2SM5r3qeUErn46BmN3yVRvrek"
+        ]
+      },
+      "@openzeppelin/contracts/interfaces/IERC1363.sol": {
+        "keccak256": "0xd5ea07362ab630a6a3dee4285a74cf2377044ca2e4be472755ad64d7c5d4b69d",
+        "license": "MIT",
+        "urls": [
+          "bzz-raw://da5e832b40fc5c3145d3781e2e5fa60ac2052c9d08af7e300dc8ab80c4343100",
+          "dweb:/ipfs/QmTzf7N5ZUdh5raqtzbM11yexiUoLC9z3Ws632MCuycq1d"
+        ]
+      },
+      "@openzeppelin/contracts/interfaces/IERC165.sol": {
+        "keccak256": "0x0afcb7e740d1537b252cb2676f600465ce6938398569f09ba1b9ca240dde2dfc",
+        "license": "MIT",
+        "urls": [
+          "bzz-raw://1c299900ac4ec268d4570ecef0d697a3013cd11a6eb74e295ee3fbc945056037",
+          "dweb:/ipfs/Qmab9owJoxcA7vJT5XNayCMaUR1qxqj1NDzzisduwaJMcZ"
+        ]
+      },
+      "@openzeppelin/contracts/interfaces/IERC20.sol": {
+        "keccak256": "0x1a6221315ce0307746c2c4827c125d821ee796c74a676787762f4778671d4f44",
+        "license": "MIT",
+        "urls": [
+          "bzz-raw://1bb2332a7ee26dd0b0de9b7fe266749f54820c99ab6a3bcb6f7e6b751d47ee2d",
+          "dweb:/ipfs/QmcRWpaBeCYkhy68PR3B4AgD7asuQk7PwkWxrvJbZcikLF"
+        ]
+      },
+      "@openzeppelin/contracts/token/ERC20/IERC20.sol": {
+        "keccak256": "0x74ed01eb66b923d0d0cfe3be84604ac04b76482a55f9dd655e1ef4d367f95bc2",
+        "license": "MIT",
+        "urls": [
+          "bzz-raw://5282825a626cfe924e504274b864a652b0023591fa66f06a067b25b51ba9b303",
+          "dweb:/ipfs/QmeCfPykghhMc81VJTrHTC7sF6CRvaA1FXVq2pJhwYp1dV"
+        ]
+      },
+      "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol": {
+        "keccak256": "0x982c5cb790ab941d1e04f807120a71709d4c313ba0bfc16006447ffbd27fbbd5",
+        "license": "MIT",
+        "urls": [
+          "bzz-raw://8150ceb4ac947e8a442b2a9c017e01e880b2be2dd958f1fa9bc405f4c5a86508",
+          "dweb:/ipfs/QmbcBmFX66AY6Kbhnd5gx7zpkgqnUafo43XnmayAM7zVdB"
+        ]
+      },
+      "@openzeppelin/contracts/utils/Context.sol": {
+        "keccak256": "0x493033a8d1b176a037b2cc6a04dad01a5c157722049bbecf632ca876224dd4b2",
+        "license": "MIT",
+        "urls": [
+          "bzz-raw://6a708e8a5bdb1011c2c381c9a5cfd8a9a956d7d0a9dc1bd8bcdaf52f76ef2f12",
+          "dweb:/ipfs/Qmax9WHBnVsZP46ZxEMNRQpLQnrdE4dK8LehML1Py8FowF"
+        ]
+      },
+      "@openzeppelin/contracts/utils/ReentrancyGuard.sol": {
+        "keccak256": "0x11a5a79827df29e915a12740caf62fe21ebe27c08c9ae3e09abe9ee3ba3866d3",
+        "license": "MIT",
+        "urls": [
+          "bzz-raw://3cf0c69ab827e3251db9ee6a50647d62c90ba580a4d7bbff21f2bea39e7b2f4a",
+          "dweb:/ipfs/QmZiKwtKU1SBX4RGfQtY7PZfiapbbu6SZ9vizGQD9UHjRA"
+        ]
+      },
+      "@openzeppelin/contracts/utils/introspection/IERC165.sol": {
+        "keccak256": "0x8891738ffe910f0cf2da09566928589bf5d63f4524dd734fd9cedbac3274dd5c",
+        "license": "MIT",
+        "urls": [
+          "bzz-raw://971f954442df5c2ef5b5ebf1eb245d7105d9fbacc7386ee5c796df1d45b21617",
+          "dweb:/ipfs/QmadRjHbkicwqwwh61raUEapaVEtaLMcYbQZWs9gUkgj3u"
+        ]
+      },
+      "contracts/TaxTreasury.sol": {
+        "keccak256": "0xe73c6d2f994999cd1aff69448aa1e9f5ed09677574c632c98278f370b3e37fe8",
+        "license": "MIT",
+        "urls": [
+          "bzz-raw://72ee64aba7f8f75e099b4d0c7f664df92f37b5a3736e98f3a803575981cb5274",
+          "dweb:/ipfs/Qmf3WyanMPh58rUtmMHcDYcmpbjxajGy9H4dVSF9WnBUnu"
+        ]
+      }
+    },
+    "version": 1
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "checkedAt": "2026-12-04T12:22:31.018Z",
+  "chainId": 56,
+  "addresses": {
+    "token": {
+      "address": "0x95f7ad321b5fc0c927296ce01714e38ff5bb7777",
+      "deployed": false,
+      "balanceWei": "0"
+    },
+    "reward": {
+      "address": "0x62c00cacdbc62d0eb56e53d0e8350146f2363b99",
+      "deployed": true,
+      "balanceWei": "0",
+      "matchesLocalRuntime": true,
+      "owner": "0x5d30979f27f9A49c7B39a598F17780F7F45caa3E",
+      "issuer": "0x5d30979f27f9A49c7B39a598F17780F7F45caa3E",
+      "totalReserved": "0",
+      "availableBalance": "0",
+      "retired": "false",
+      "allocationsPaused": "false"
+    },
+    "tax": {
+      "address": "0x892a0793aff480239bdddd95f4fa24a43e6b4666",
+      "deployed": true,
+      "balanceWei": "0",
+      "matchesLocalRuntime": true,
+      "owner": "0x5d30979f27f9A49c7B39a598F17780F7F45caa3E",
+      "rewardVault": "0x62C00cAcDbC62D0EB56E53d0E8350146f2363B99"
+    }
+  }
+}

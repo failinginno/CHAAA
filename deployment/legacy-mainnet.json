@@ -1,0 +1,28 @@
+{
+  "network": "bnb-mainnet",
+  "chainId": 56,
+  "taxAsset": "BNB",
+  "managementWallet": "0x5d30979f27f9a49c7b39a598f17780f7f45caa3e",
+  "rewardIssuer": "0x5d30979f27f9a49c7b39a598f17780f7f45caa3e",
+  "rewardVaultAddress": "0x62c00cacdbc62d0eb56e53d0e8350146f2363b99",
+  "taxTreasuryAddress": "0x892a0793aff480239bdddd95f4fa24a43e6b4666",
+  "deploymentStatus": "contracts-verified-token-reserved-launch-disabled",
+  "flapFundsRecipient": "Use deployed TaxTreasury address, not managementWallet",
+  "constructorArguments": {
+    "RewardVault": [
+      "managementWallet",
+      "rewardIssuer"
+    ],
+    "TaxTreasury": [
+      "managementWallet",
+      "rewardVaultAddress"
+    ]
+  },
+  "tokenAddress": "0x95f7AD321B5Fc0C927296cE01714e38fF5Bb7777",
+  "serverIssuer": "0x78732bC5dcC64644346011066e01cb941A1b2255",
+  "launchEnabled": false,
+  "rewardVaultRuntimeHash": "0x60fa7603c9c92e33c00f7f59795c2c4dd55174cb1456f390d1de68385cd8884a",
+  "rewardRegistration": "admin-wallet",
+  "adminApiOrigin": "http://127.0.0.1:4182",
+  "serverIssuerActive": false
+}

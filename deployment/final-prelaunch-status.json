@@ -1,0 +1,9 @@
+{
+  "checkedAt": "2026-12-04T17:23:50.183Z",
+  "chainId": 56,
+  "taxTreasury": "0x892a0793aff480239bdddd95f4fa24a43e6b4666",
+  "rewardVault": "0x4c33d5d7750C9c0D9D071d45AE36979ef993A7d7",
+  "targetMatches": true,
+  "tokenDeployed": false,
+  "launchEnabled": false
+}

@@ -1,0 +1,56 @@
+services:
+  backend:
+    build:
+      context: ..
+    restart: unless-stopped
+    env_file:
+      - ${ASTRAVA_ENV_FILE:-.env.production}
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: 8080
+      DRAW_DATA_DIR: ${ASTRAVA_LEDGER_PATH:-/data/ledger}
+      DRAW_BACKUP_DIR: /backups
+      DRAW_ISSUER_KEY_FILE: /run/secrets/issuer_key
+      DRAW_BACKUP_KEY_FILE: /run/secrets/backup_key
+    secrets:
+      - issuer_key
+      - backup_key
+    volumes:
+      - ledger:/data
+      - backups:/backups
+    expose:
+      - "8080"
+    stop_grace_period: 90s
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      ASTRAVA_DOMAIN: ${ASTRAVA_DOMAIN:?Set ASTRAVA_DOMAIN to your real hostname}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      backend:
+        condition: service_healthy
+secrets:
+  issuer_key:
+    file: ./secrets/issuer.key
+  backup_key:
+    file: ./secrets/backup.key
+volumes:
+  ledger:
+  backups:
+  caddy_data:
+  caddy_config:

@@ -31,6 +31,7 @@ contract RewardVault is Ownable2Step, ReentrancyGuard {
     bool public retired;
     uint256 public totalReserved;
     mapping(bytes32 rewardId => Reward) public rewards;
+    mapping(bytes32 rewardId => bool) public fusionConsumed;
     Migration public pendingMigration;
 
     error InvalidAddress();
@@ -42,6 +43,8 @@ contract RewardVault is Ownable2Step, ReentrancyGuard {
     error UnknownReward();
     error NotBeneficiary();
     error AlreadyClaimed();
+    error RewardConsumed();
+    error InvalidBatch();
     error TransferFailed();
     error PendingOperation();
     error NoPendingOperation();
@@ -54,6 +57,7 @@ contract RewardVault is Ownable2Step, ReentrancyGuard {
     event Funded(address indexed sender, uint256 amount);
     event RewardReserved(bytes32 indexed rewardId, address indexed beneficiary, uint256 amount);
     event RewardClaimed(bytes32 indexed rewardId, address indexed beneficiary, address indexed recipient, uint256 amount);
+    event FusionRewardsForfeited(address indexed beneficiary, bytes32[] rewardIds, uint256 released);
     event AllocationsPauseChanged(bool paused);
     event IssuerChangeScheduled(address indexed previousIssuer, address indexed nextIssuer, uint64 executableAt);
     event IssuerChangeCancelled(address indexed nextIssuer);
@@ -95,6 +99,46 @@ contract RewardVault is Ownable2Step, ReentrancyGuard {
         _claim(rewardId, payable(msg.sender));
     }
 
+    function supportsBatchClaims() external pure returns (bool) { return true; }
+    function supportsFusionForfeit() external pure returns (bool) { return true; }
+
+    /// @notice Claim up to 40 owned rewards with one wallet transaction and one BNB transfer.
+    function claimMany(bytes32[] calldata rewardIds) external nonReentrant {
+        if (rewardIds.length == 0 || rewardIds.length > 40) revert InvalidBatch();
+        uint256 total;
+        for (uint256 i; i < rewardIds.length; ++i) {
+            Reward storage reward = rewards[rewardIds[i]];
+            if (reward.amount == 0) revert UnknownReward();
+            if (reward.beneficiary != msg.sender) revert NotBeneficiary();
+            if (reward.claimed) revert AlreadyClaimed();
+            if (fusionConsumed[rewardIds[i]]) revert RewardConsumed();
+            reward.claimed = true;
+            total += reward.amount;
+            emit RewardClaimed(rewardIds[i], msg.sender, msg.sender, reward.amount);
+        }
+        totalReserved -= total;
+        (bool sent,) = payable(msg.sender).call{value: total}("");
+        if (!sent) revert TransferFailed();
+    }
+
+    /// @notice Only the beneficiary can irreversibly consume unclaimed draw rewards for fusion.
+    /// @dev Grade, outcome and collectible-only materials are validated by the authenticated service.
+    function forfeitForFusion(bytes32[] calldata rewardIds) external nonReentrant {
+        if (rewardIds.length == 0 || rewardIds.length > 5) revert InvalidBatch();
+        uint256 released;
+        for (uint256 i; i < rewardIds.length; ++i) {
+            Reward storage reward = rewards[rewardIds[i]];
+            if (reward.amount == 0) revert UnknownReward();
+            if (reward.beneficiary != msg.sender) revert NotBeneficiary();
+            if (reward.claimed) revert AlreadyClaimed();
+            if (fusionConsumed[rewardIds[i]]) revert RewardConsumed();
+            fusionConsumed[rewardIds[i]] = true;
+            released += reward.amount;
+        }
+        totalReserved -= released;
+        emit FusionRewardsForfeited(msg.sender, rewardIds, released);
+    }
+
     /// @notice Lets a beneficiary smart wallet select a receiver that accepts native BNB.
     /// @dev Only the recorded beneficiary can authorize this; the owner cannot redirect claims.
     function claimTo(bytes32 rewardId, address payable recipient) external nonReentrant {
@@ -107,6 +151,7 @@ contract RewardVault is Ownable2Step, ReentrancyGuard {
         if (reward.amount == 0) revert UnknownReward();
         if (msg.sender != reward.beneficiary) revert NotBeneficiary();
         if (reward.claimed) revert AlreadyClaimed();
+        if (fusionConsumed[rewardId]) revert RewardConsumed();
 
         uint256 amount = reward.amount;
         reward.claimed = true;

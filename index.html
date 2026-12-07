@@ -3,19 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="description" content="ASTRAVA 星序典藏：珍藏星光，开启你的星序。36 位原创角色、三大篇章、全息拆包、收藏与合成。">
-  <meta property="og:title" content="ASTRAVA · 星序典藏">
-  <meta property="og:description" content="珍藏星光，开启你的星序。探索三大篇章、36 位原创星域角色。">
+  <meta name="description" content="4RELIC 肆境秘藏：珍藏星光，开启你的秘藏。36 位原创角色、三大篇章、全息拆包、收藏与合成。">
+  <meta property="og:title" content="4RELIC · 肆境秘藏">
+  <meta property="og:description" content="珍藏星光，开启你的秘藏。探索三大篇章、36 位原创星域角色。">
   <link rel="icon" type="image/svg+xml" href="assets/brand/logo-mark.svg">
-  <title>ASTRAVA · 星序典藏</title>
-  <link rel="stylesheet" href="src/styles.css"><link rel="stylesheet" href="src/moonbop.css"><link rel="stylesheet" href="src/astrava.css"><link rel="stylesheet" href="src/rarity.css">
+  <title>4RELIC · 肆境秘藏</title>
+  <link rel="stylesheet" href="src/styles.css"><link rel="stylesheet" href="src/moonbop.css"><link rel="stylesheet" href="src/astrava.css"><link rel="stylesheet" href="src/rarity.css"><link rel="stylesheet" href="src/experience.css">
 </head>
 <body>
-  <h1 class="sr-only">ASTRAVA 星序典藏 · 原创角色收藏与抽卡</h1>
+  <h1 class="sr-only">4RELIC 肆境秘藏 · 原创角色收藏与抽卡</h1>
 
   <!-- 顶部居中品牌获批字标 + 右上角灯光/音效工具簇 -->
   <header class="top-bar">
-    <a class="brand-stage-crest" href="/" aria-label="ASTRAVA 首页"><img class="astrava-mark" src="assets/brand/logo-mark.svg" width="48" height="48" alt=""><b>ASTRAVA<span>星序典藏</span></b></a>
+    <a class="brand-stage-crest" href="/" aria-label="4RELIC 首页"><img class="astrava-mark" src="assets/brand/logo-mark.svg" width="48" height="48" alt=""><b>4RELIC<span>肆境秘藏</span></b></a>
 
     <nav class="main-nav" aria-label="主导航"><button class="active" data-view="draw">拆包台</button><button data-view="gallery">居民图鉴</button><button data-view="collection">我的收藏</button><button data-view="fusion">合成工坊</button></nav><div class="utility-cluster"><button id="walletBtn" class="wallet-btn">连接钱包</button>
       <button class="util-btn mode-btn" id="themeModeBtn" type="button" aria-label="切换舞台灯光模式">
@@ -51,12 +51,12 @@
 
   <!-- 高罕出货横幅 -->
   <div class="pull-banner" id="pullBanner" aria-live="polite" hidden>
-    <span class="banner-kicker" id="bannerKicker">ASTRAVA ORIGINAL</span>
+    <span class="banner-kicker" id="bannerKicker">4RELIC ORIGINAL</span>
     <strong class="banner-title" id="bannerTitle">月球来客已抵达</strong>
   </div>
 
   <!-- 建筑光学玻璃三维舞台 -->
-  <main class="stage" id="stage"><div class="stage-caption"><span>ASTRAVA / STELLAR ARCHIVE</span><h2>珍藏星光，<br><em>开启你的星序。</em></h2><p>36 位原创星域角色，三段交织的远航。<br>每一张，都是值得典藏的相遇。</p><button id="aboutBtn">探索完整图鉴</button></div><button class="stage-feature" id="chapterPreview"><img src="assets/art/character-24.webp" alt="星河守序者奥蕾雅"><span><small>FEATURED COLLECTION</small><b>星轨远征 · 发现未知</b><em>探索更多原创角色</em></span></button><span class="stage-label">ASTRAVA COLLECTIONS</span><span class="orbit-label">STELLAR ARCHIVE / SERIES 01</span><span class="stage-stamp">星序<br>典藏</span>
+  <main class="stage" id="stage"><div class="stage-caption"><span>4RELIC / STELLAR ARCHIVE</span><h2>珍藏星光，<br><em>开启你的秘藏。</em></h2><p>36 位原创星域角色，三段交织的远航。<br>每一张，都是值得典藏的相遇。</p><button id="aboutBtn">探索完整图鉴</button></div><button class="stage-feature" id="chapterPreview"><img src="assets/art/character-24.webp" alt="星河守序者奥蕾雅"><span><small>FEATURED COLLECTION</small><b>星轨远征 · 发现未知</b><em>探索更多原创角色</em></span></button><span class="stage-label">4RELIC COLLECTIONS</span><span class="orbit-label">STELLAR ARCHIVE / SERIES 01</span><span class="stage-stamp">肆境<br>秘藏</span>
     <div class="stage-backdrop" aria-hidden="true"><img class="stage-world" src="assets/art/stellar-harbor.webp" alt="" fetchpriority="high"><div class="moon-orbit"></div><div class="moon-planet"></div><div class="moon-stars">✦　·　　　✧　　　　　·　　✦</div></div>
     <i class="stage-spotlight" aria-hidden="true"></i>
     <i class="stage-grain" aria-hidden="true"></i>
@@ -122,13 +122,13 @@
     <canvas class="confetti-canvas" id="confettiCanvas" aria-hidden="true"></canvas>
   </main>
 
-  <button id="ticketPanelToggle" class="ticket-panel-toggle" aria-expanded="true" aria-controls="ticketPanel">抽卡券 <span id="floatingCredits">20</span> <i>收起</i></button>
+  <button id="ticketPanelToggle" class="ticket-panel-toggle" aria-expanded="true" aria-controls="ticketPanel">抽卡券 <span id="floatingCredits">—</span> <i>收起</i></button>
   <aside class="draw-sidebar" id="ticketPanel" aria-label="抽卡面板">
     <button id="closeTicketPanel" class="close-ticket-panel" aria-label="收起抽卡面板">×</button>
     <div class="ticket-label">YOUR BOARDING PASS</div><h2>准备好，登月了吗？</h2>
-    <div class="developer-tools" id="developerTools" hidden><label><input id="unlimitedToggle" type="checkbox"> 开发者无限抽卡</label><small>本地模拟测试 · 测试资金自动补充</small></div><div class="mode-tag" id="modeTag">体验预览 · 无真实资产</div>
-    <div class="balance-row"><span>可用抽卡券</span><strong id="creditBalance">20 <small>券</small></strong></div>
-    <p class="holding-label" id="holdingLabel">体验账户 · 10,000 枚持仓</p>
+    <div class="mode-tag" id="modeTag">BNB Chain · 正式账户</div>
+    <div class="balance-row"><span>可用抽卡券</span><strong id="creditBalance">— <small>券</small></strong></div>
+    <p class="holding-label" id="holdingLabel">连接钱包后读取真实抽卡券</p>
     <div class="draw-choice" role="group" aria-label="抽卡数量"><button id="singleBtn" aria-pressed="false">单次相遇<span>1 张 / 1 券</span></button><button id="fiveBtn" class="selected" aria-pressed="true">五次惊喜<span>5 张 / 5 券</span></button></div>
     <button class="draw-cta" id="drawBtn">领取一包月光 <span>✦</span></button>
     <p class="draw-note" id="drawNote">领取后，按住封口横向撕开</p>
@@ -136,10 +136,10 @@
     <div class="pool-meta"><span>本期居民</span><b>36 位原创角色</b></div><div class="pool-meta"><span>稀有等级</span><b>5 种奇妙可能</b></div>
     <div class="rarity-legend" aria-label="等级颜色"><span class="rarity-common"><i></i>普通</span><span class="rarity-rare"><i></i>优良</span><span class="rarity-holo"><i></i>稀有</span><span class="rarity-ultra"><i></i>史诗</span><span class="rarity-secret"><i></i>传说</span></div>
     <button class="text-button" id="rulesBtn">抽卡概率与完整规则</button>
-    <p class="preview-caption">当前为新项目体验版本。真实抽卡需配置新代币、金库与发奖服务。</p>
+    <p class="preview-caption">仅使用真实链上资金与正式账本，抽卡券根据已确认入库和真实持仓分配。</p>
   </aside>
   <section class="content-view" id="contentView" hidden aria-label="内容"></section>
-  <dialog id="rulesDialog"><button class="dialog-close" aria-label="关闭规则">×</button><div id="rulesContent"></div></dialog>
+  <dialog id="walletDialog" aria-label="连接钱包"></dialog><dialog id="claimDialog" aria-label="领取全部奖励"></dialog><dialog id="fusionDialog" class="fusion-experience" aria-label="合成结果"></dialog><dialog id="rulesDialog"><button class="dialog-close" aria-label="关闭规则">×</button><div id="rulesContent"></div></dialog>
   <div class="toast" id="toast" role="status" hidden></div>
   <!-- 底部手势轻提示与一体化精密控制台 -->
   <div class="bottom-chrome">
@@ -199,7 +199,7 @@
       <header class="binder-head">
         <div>
           <p class="binder-sub" id="binderStatsText">已拆 0 包 · 累计收录 0 张</p>
-          <h2 class="binder-title" id="binderTitle">ASTRAVA · 月球居民收藏册</h2>
+          <h2 class="binder-title" id="binderTitle">4RELIC · 月球居民收藏册</h2>
         </div>
         <div class="binder-actions">
           <button class="binder-reset" id="resetBinderBtn" type="button">管理收藏</button>
